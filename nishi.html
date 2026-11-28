@@ -468,6 +468,9 @@ function aiMark(parent, cx, cy, rank, miss, solid) {
 /* ---------- 手入力の狙い台（この端末の localStorage に保存。{店: {日付: {台: メモ}}}） ---------- */
 const PICK_KEY = "kb-picks";
 let PICKS = (() => { try { const p = JSON.parse(store.get(PICK_KEY, "{}")); return p && typeof p === "object" ? p : {}; } catch { return {}; } })();
+// 登録する日: ふつうは「明日の狙い台」の日（データ最終日の翌日）。オフラインで古いデータを出しているときは、端末の今日の日付にする
+function pickDay() { const t = nextDate(), n = new Date(); n.setHours(0, 0, 0, 0); return n > t ? n : t; }
+const pickIso = () => isoOf(pickDay());
 const picksOn = iso => (PICKS[HALL.id] || {})[iso] || {};
 const isPick = (iso, u) => Object.prototype.hasOwnProperty.call(picksOn(iso), u);
 function setPick(iso, u, memo) {  // memo が null なら外す
@@ -581,7 +584,7 @@ function renderReco() {
   box.appendChild(head);
   const chips = h("div", "chips");
   reco.forEach((u, i) => {
-    const b = h("button", "chip" + (i === 0 ? " first" : "") + (isPick(isoOf(t), u) ? " pick" : "")); b.type = "button";
+    const b = h("button", "chip" + (i === 0 ? " first" : "") + (isPick(pickIso(), u) ? " pick" : "")); b.type = "button";
     if (i === 0) { b.append(h("span", "rank", "1位"), h("span", "cno", u), h("small", "", `前日 ${fmt(prev(u))}`)); }
     else { b.append(h("span", "cno", u), h("small", "", `${i + 1}位 · ${kfmt(prev(u))}`)); }
     b.setAttribute("aria-label", `${i + 1}位 ${u}番 ${where(u)}`);
@@ -614,7 +617,7 @@ function renderReco() {
 }
 function renderMyPicks() {
   const box = $("mypicks"); box.textContent = "";
-  const t = nextDate(), iso = isoOf(t), p = picksOn(iso);
+  const t = pickDay(), iso = isoOf(t), p = picksOn(iso);
   const list = Object.keys(p).filter(u => U(u)).sort((a, b) => Number(a) - Number(b));
   box.hidden = !list.length; if (!list.length) return;
   const head = h("div", "ai-head"), tt = h("h2", "block-title");
@@ -673,7 +676,7 @@ function renderPoster(box, iso) {
   det.append(sm, body); box.appendChild(det);
 }
 function renderNextMap() {
-  const reco = RECO(), iso = isoOf(nextDate()), anyPick = Object.keys(picksOn(iso)).some(u => U(u));
+  const reco = RECO(), iso = pickIso(), anyPick = Object.keys(picksOn(iso)).some(u => U(u));
   drawMap($("map"), {
     fill: tierScore, pal: GTIER, solid: true, val: u => `${U(u)[rankKey()]}位`, ex: u => U(u).excluded,
     warn: u => prev(u) > D.excludeThreshold || !!U(u).big5,
@@ -832,13 +835,13 @@ function renderSheet() {
   if (x.excluded) head.append(h("span", "tag out", "明日は狙わない" + (x.exReason ? `・${x.exReason}` : "")));
   else head.append(h("span", "tag", `狙い度 ${x[rankKey()]}位`));
   const rr = RECO().indexOf(u); if (rr >= 0) head.append(h("span", "tag", `AI Recommend ${rr + 1}位`));
-  const pIso = state.view === "past" ? D.days[state.day] : isoOf(nextDate()), pOn = isPick(pIso, u);
+  const pIso = state.view === "past" ? D.days[state.day] : pickIso(), pOn = isPick(pIso, u);
   if (pOn) head.append(h("span", "tag pick", `手入力の狙い台${state.view === "past" ? `（${md(pIso)}）` : ""}${picksOn(pIso)[u] ? `・${picksOn(pIso)[u]}` : ""}`));
   const close = h("button", "", "×"); close.id = "sheetClose"; close.type = "button"; close.setAttribute("aria-label", "閉じる");
   close.addEventListener("click", () => { state.sel = null; renderAll(); });
   sh.append(head, close);
   if (state.view !== "past") {  // 明日の狙い台の画面でだけ登録・解除できる
-    const t = nextDate(), pb = h("div", "pickbox" + (pOn ? " on" : ""));
+    const t = pickDay(), pb = h("div", "pickbox" + (pOn ? " on" : ""));
     const ttl = h("div", "pb-title"); ttl.append(legendPick(), `${t.getMonth() + 1}/${t.getDate()}（${WD[t.getDay()]}）の手入力の狙い台`);
     const row = h("div", "pb-row"), inp = h("input"); inp.type = "text"; inp.maxLength = 60; inp.enterKeyHint = "done";
     inp.placeholder = "メモ（例: ポスターの示唆・据え置き狙い）"; inp.value = picksOn(pIso)[u] || ""; inp.setAttribute("aria-label", "狙い台のメモ");
@@ -847,7 +850,8 @@ function renderSheet() {
     inp.addEventListener("change", () => { if (isPick(pIso, u)) { setPick(pIso, u, inp.value.trim()); renderAll(); } });
     inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); if (!isPick(pIso, u)) { setPick(pIso, u, inp.value.trim()); renderAll(); } else inp.blur(); } });
     row.append(inp, btn); pb.append(ttl, row);
-    if (!pOn) pb.appendChild(h("p", "note", "登録すると島図で赤枠・旗マークになります。この端末だけに保存されます。"));
+    if (isoOf(t) !== isoOf(nextDate())) pb.appendChild(h("p", "note", `データは${md(D.asof)}までですが、今日（${t.getMonth() + 1}/${t.getDate()}）の狙い台として保存します。データが新しくなるとそのまま引き継がれます。`));
+    if (!pOn) pb.appendChild(h("p", "note", "登録すると島図で赤枠・旗マークになります。この端末だけに保存されるので、通信できないときでも登録できます。"));
     sh.appendChild(pb);
   }
   sh.appendChild(spark(u));

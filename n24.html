@@ -276,6 +276,30 @@ svg.kmap { display: block; width: 100%; height: auto; touch-action: manipulation
 .poster .pbody .note { padding: 0 8px; }
 .poster .pbody .note a { color: var(--primary); }
 .poster > .note { padding: 16px 20px; }
+/* 手入力の狙い台（この端末に保存）: 赤枠＋赤い旗マーク */
+:root { --pick: #d4241b; --pick-soft: #fde8e6; --on-pick-soft: #5c0d08; }
+@media (prefers-color-scheme: dark) { :root { --pick: #ff6a5c; --pick-soft: #4a1814; --on-pick-soft: #ffdad5; } }
+.kmap .cell.pick rect.base { stroke: var(--pick); stroke-width: 3.5; }
+.kmap .cell.pick.sel rect.base { stroke: var(--pick); stroke-width: 5.5; }
+.pmark .bg { fill: var(--pick); stroke: #fff; stroke-width: 1.5; }
+.pmark .pole { stroke: #fff; stroke-width: 1.6; stroke-linecap: round; }
+.pmark .flag { fill: #fff; }
+.chip.pick { outline: 2.5px solid var(--pick); outline-offset: -2.5px; }
+.chip.first.pick { outline-offset: 1px; }
+#mypicks { box-shadow: inset 0 0 0 2px var(--pick); }
+#mypicks .ai-head .mk { display: inline-flex; }
+.mypick-list .row { grid-template-columns: 26px 52px minmax(0, 1fr) auto; }
+.mypick-list .memo { white-space: normal; color: var(--on-surface); }
+.mypick-list .val { font: 500 12px var(--body); color: var(--on-surface-var); }
+.tag.pick { background: var(--pick-soft); color: var(--on-pick-soft); box-shadow: inset 0 0 0 1px var(--pick); }
+.pickbox { display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: var(--surface-c-high); }
+.pickbox.on { background: var(--pick-soft); box-shadow: inset 0 0 0 2px var(--pick); }
+.pickbox .pb-title { display: flex; align-items: center; gap: 8px; font: 600 14px var(--body); }
+.pickbox .pb-row { display: flex; gap: 8px; }
+.pickbox input { flex: 1; min-width: 0; min-height: 44px; border: 1px solid var(--outline); border-radius: 12px; padding: 0 12px; background: var(--surface-c-lowest); color: var(--on-surface); font: 400 16px var(--body); }
+.pickbox button { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 9999px; background: var(--pick); color: #fff; font: 600 14px var(--body); cursor: pointer; }
+.pickbox.on button { background: transparent; color: var(--pick); box-shadow: inset 0 0 0 1.5px var(--pick); }
+.pickbox .note { margin: 0; }
 </style>
 </head>
 <body>
@@ -302,6 +326,7 @@ svg.kmap { display: block; width: 100%; height: auto; touch-action: manipulation
       <button type="button" data-m="r4">5台以上を押さえる</button>
     </div>
     <div class="block" id="reco"></div>
+    <div class="block" id="mypicks" hidden></div>
     <div class="stats" id="ctx"></div>
     <div class="block poster" id="poster" hidden></div>
     <div class="map-card"><svg id="map" class="kmap" role="img" aria-label="島図"></svg></div>
@@ -442,6 +467,27 @@ function aiMark(parent, cx, cy, rank, miss, solid) {
   const t = el("text", { x: x + 32, y: cy }, g); t.textContent = rank;
   return g;
 }
+/* ---------- 手入力の狙い台（この端末の localStorage に保存。{店: {日付: {台: メモ}}}） ---------- */
+const PICK_KEY = "kb-picks";
+let PICKS = (() => { try { const p = JSON.parse(store.get(PICK_KEY, "{}")); return p && typeof p === "object" ? p : {}; } catch { return {}; } })();
+const picksOn = iso => (PICKS[HALL.id] || {})[iso] || {};
+const isPick = (iso, u) => Object.prototype.hasOwnProperty.call(picksOn(iso), u);
+function setPick(iso, u, memo) {  // memo が null なら外す
+  const hall = PICKS[HALL.id] = PICKS[HALL.id] || {}, day = hall[iso] = hall[iso] || {};
+  if (memo == null) delete day[u]; else day[u] = String(memo).slice(0, 60);
+  if (!Object.keys(day).length) delete hall[iso];
+  const old = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);  // 120日より前は消す
+  Object.keys(hall).forEach(d => { if (d < old) delete hall[d]; });
+  store.set(PICK_KEY, JSON.stringify(PICKS));
+}
+function pickMark(parent, cx, cy, s = 20) {  // 赤い角丸に白い旗
+  const g = el("g", { class: "pmark" }, parent), x = cx - s / 2, y = cy - s / 2, k = s / 20;
+  el("rect", { class: "bg", x, y, width: s, height: s, rx: 5 * k }, g);
+  el("path", { class: "pole", d: `M${x + 6.5 * k} ${y + 4.5 * k}v11.5` }, g);
+  el("path", { class: "flag", d: `M${x + 7.3 * k} ${y + 4.5 * k}h7.2l-2 3 2 3h-7.2z` }, g);
+  return g;
+}
+function legendPick() { const s = el("svg", { viewBox: "0 0 24 24", width: 24, height: 24, "aria-hidden": "true" }); pickMark(s, 12, 12); return s; }
 function legendMark(rank, miss, solid) {
   const s = el("svg", { viewBox: "0 0 52 28", width: 52, height: 28, "aria-hidden": "true" });
   if (solid) el("rect", { x: 0, y: 0, width: 52, height: 28, rx: 8, fill: "var(--g4)" }, s);
@@ -469,13 +515,15 @@ function drawMap(svg, opt) {
     const g = el("g", { class: "cell", tabindex: 0, role: "button" }, svg);
     if (!U(u)) { el("rect", { class: "base", x, y, width: CW, height: CH, rx: 10, fill: "var(--none)" }, g); el("text", { class: "no", x: x + 12, y: y + CH / 2, fill: "var(--none-ink)" }, g).textContent = u; return; }
     const ex = opt.ex && opt.ex(u), [bg, ink] = fillOf(ex ? -1 : opt.fill(u), opt.pal);
-    if (ex) g.classList.add("ex"); if (state.sel === u) g.classList.add("sel");
+    const pk = !!(opt.pick && opt.pick(u));
+    if (ex) g.classList.add("ex"); if (state.sel === u) g.classList.add("sel"); if (pk) g.classList.add("pick");
     el("rect", { class: "base", x, y, width: CW, height: CH, rx: 10, fill: ex ? `url(#hatch-${svg.id})` : bg }, g);
-    el("text", { class: "no", x: x + 12, y: y + CH / 2, fill: ink }, g).textContent = (opt.warn && opt.warn(u) ? "⚠" : "") + u;
+    if (pk) pickMark(g, x + 15, y + CH / 2, 20);
+    el("text", { class: "no", x: x + (pk ? 29 : 12), y: y + CH / 2, fill: ink }, g).textContent = (opt.warn && opt.warn(u) ? "⚠" : "") + u;
     el("text", { class: "val", x: x + CW - 10, y: y + CH / 2, fill: ink }, g).textContent = ex ? "狙わない" : opt.val(u);
     const m = opt.mark && opt.mark(u);
-    if (m) aiMark(g, x + CW * 0.55, y + CH / 2, m.rank, m.miss, opt.solid);
-    g.setAttribute("aria-label", `${u}番 ${ex ? "狙わない" : opt.val(u)}${m ? ` AI Recommend ${m.rank}位` : ""}`);
+    if (m) aiMark(g, x + CW * (pk ? 0.63 : 0.55), y + CH / 2, m.rank, m.miss, opt.solid);
+    g.setAttribute("aria-label", `${u}番 ${pk ? "手入力の狙い台 " : ""}${ex ? "狙わない" : opt.val(u)}${m ? ` AI Recommend ${m.rank}位` : ""}`);
     g.addEventListener("click", () => openSheet(u));
     g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSheet(u); } });
   };
@@ -535,7 +583,7 @@ function renderReco() {
   box.appendChild(head);
   const chips = h("div", "chips");
   reco.forEach((u, i) => {
-    const b = h("button", "chip" + (i === 0 ? " first" : "")); b.type = "button";
+    const b = h("button", "chip" + (i === 0 ? " first" : "") + (isPick(isoOf(t), u) ? " pick" : "")); b.type = "button";
     if (i === 0) { b.append(h("span", "rank", "1位"), h("span", "cno", u), h("small", "", `前日 ${fmt(prev(u))}`)); }
     else { b.append(h("span", "cno", u), h("small", "", `${i + 1}位 · ${kfmt(prev(u))}`)); }
     b.setAttribute("aria-label", `${i + 1}位 ${u}番 ${where(u)}`);
@@ -565,6 +613,27 @@ function renderReco() {
   o.append(h("span", "label", "避けたい台（下位5台）"), mk(all.slice(-5).reverse(), u => `${U(u)[rankKey()]}位`));
   const ex = UNITS.filter(u => U(u).excluded).sort((a, b) => prev(b) - prev(a));
   o.append(h("span", "label", `狙わない台（前日+${D.excludeThreshold.toLocaleString()}枚超・メモ・${ex.length}台）`), ex.length ? mk(ex, u => U(u).exReason || `前日${kfmt(prev(u))}`) : h("p", "note", "該当なし"));
+}
+function renderMyPicks() {
+  const box = $("mypicks"); box.textContent = "";
+  const t = nextDate(), iso = isoOf(t), p = picksOn(iso);
+  const list = Object.keys(p).filter(u => U(u)).sort((a, b) => Number(a) - Number(b));
+  box.hidden = !list.length; if (!list.length) return;
+  const head = h("div", "ai-head"), tt = h("h2", "block-title");
+  tt.style.display = "flex"; tt.style.alignItems = "center"; tt.style.gap = "8px";
+  tt.append(legendPick(), "手入力の狙い台");
+  head.append(tt, h("span", "label", `${t.getMonth() + 1}/${t.getDate()}（${WD[t.getDay()]}）· ${list.length}台`));
+  box.appendChild(head);
+  const rows = h("div", "rows mypick-list");
+  list.forEach(u => {
+    const x = U(u), rr = RECO().indexOf(u), r = h("button", "row"); r.type = "button";
+    const ic = el("svg", { viewBox: "0 0 24 24", width: 22, height: 22, "aria-hidden": "true" }); pickMark(ic, 12, 12);
+    const mid = h("div"); mid.append(h("div", "memo", p[u] || "（メモなし）"), h("div", "why", where(u)));
+    r.append(ic, h("span", "num", u), mid, h("span", "val", x.excluded ? "狙わない台" : rr >= 0 ? `AI ${rr + 1}位` : `狙い度 ${x[rankKey()]}位`));
+    r.addEventListener("click", () => openSheet(u)); rows.appendChild(r);
+  });
+  box.appendChild(rows);
+  box.appendChild(h("p", "note", "この端末だけに保存しています。台をタップすると外したりメモを直したりできます。"));
 }
 function renderCtx() {
   const c = $("ctx"); c.textContent = "";
@@ -606,16 +675,18 @@ function renderPoster(box, iso) {
   det.append(sm, body); box.appendChild(det);
 }
 function renderNextMap() {
-  const reco = RECO();
+  const reco = RECO(), iso = isoOf(nextDate()), anyPick = Object.keys(picksOn(iso)).some(u => U(u));
   drawMap($("map"), {
     fill: tierScore, pal: GTIER, solid: true, val: u => `${U(u)[rankKey()]}位`, ex: u => U(u).excluded,
     warn: u => prev(u) > D.excludeThreshold || !!U(u).big5,
     mark: u => { const r = reco.indexOf(u); return r >= 0 ? { rank: r + 1 } : null; },
+    pick: u => isPick(iso, u),
   });
   const lg = $("legend"); lg.textContent = "";
   const li1 = h("li"); li1.append(legendMark(1, false, true), "AI Recommend（数字が順位）"); lg.appendChild(li1);
+  if (anyPick) { const lp = h("li"); lp.append(legendPick(), "手入力の狙い台（赤枠）"); lg.appendChild(lp); }
   [["--g4", "狙い度 上位20%"], ["--g3", "〜45%"], ["--g2", "〜75%"], ["--g1", "下位"]].forEach(([v, t]) => { const li = h("li"); const i = h("i"); i.style.background = `var(${v})`; li.append(i, t); lg.appendChild(li); });
-  $("mapNote").textContent = `マークの数字がAI Recommendの順位、右の「○位」は候補${order().length}台の中での狙い度の順位です。斜線は狙わない台（前日+${D.excludeThreshold.toLocaleString()}枚超・メモ）。${HALL.id !== "asabu" ? "⚠は直近5日に+3,000枚超の日がある台（順位はそのまま）。" : "⚠は前日+3,000枚超。"}台をタップすると成績が出ます。`;
+  $("mapNote").textContent = `マークの数字がAI Recommendの順位、右の「○位」は候補${order().length}台の中での狙い度の順位です。斜線は狙わない台（前日+${D.excludeThreshold.toLocaleString()}枚超・メモ）。${HALL.id !== "asabu" ? "⚠は直近5日に+3,000枚超の日がある台（順位はそのまま）。" : "⚠は前日+3,000枚超。"}台をタップすると成績が出て、手入力の狙い台（赤枠・旗マーク）にも登録できます。`;
 }
 
 /* ---------- 過去データ ---------- */
@@ -672,9 +743,11 @@ function renderPastMap() {
     fill: u => tierDiff(U(u).diff[i]), val: u => kfmt(U(u).diff[i]),
     warn: u => i > 0 && (U(u).diff[i - 1] ?? 0) > D.excludeThreshold,
     mark: u => { const r = picks.indexOf(u); return r >= 0 ? { rank: r + 1, miss: !((U(u).diff[i] ?? -1e9) > HIT) } : null; },
+    pick: u => isPick(D.days[i], u),
   });
   const lg = $("legend2"); lg.textContent = "";
   const a = h("li"); a.append(legendMark(1), "当たり"); lg.appendChild(a);
+  if (Object.keys(picksOn(D.days[i])).some(u => U(u))) { const lp = h("li"); lp.append(legendPick(), "手入力の狙い台"); lg.appendChild(lp); }
   const b = h("li"); b.append(legendMark(1, true), "外れ"); lg.appendChild(b);
   [["--h4", "+5,000以上"], ["--h3", "+2,000以上"], ["--h2", "0以上"], ["--h1", "マイナス"]].forEach(([v, t]) => { const li = h("li"); const ic = h("i"); ic.style.background = `var(${v})`; li.append(ic, t); lg.appendChild(li); });
   const dp = $("dayPicks"); dp.textContent = "";
@@ -761,9 +834,25 @@ function renderSheet() {
   if (x.excluded) head.append(h("span", "tag out", "明日は狙わない" + (x.exReason ? `・${x.exReason}` : "")));
   else head.append(h("span", "tag", `狙い度 ${x[rankKey()]}位`));
   const rr = RECO().indexOf(u); if (rr >= 0) head.append(h("span", "tag", `AI Recommend ${rr + 1}位`));
+  const pIso = state.view === "past" ? D.days[state.day] : isoOf(nextDate()), pOn = isPick(pIso, u);
+  if (pOn) head.append(h("span", "tag pick", `手入力の狙い台${state.view === "past" ? `（${md(pIso)}）` : ""}${picksOn(pIso)[u] ? `・${picksOn(pIso)[u]}` : ""}`));
   const close = h("button", "", "×"); close.id = "sheetClose"; close.type = "button"; close.setAttribute("aria-label", "閉じる");
   close.addEventListener("click", () => { state.sel = null; renderAll(); });
-  sh.append(head, close, spark(u));
+  sh.append(head, close);
+  if (state.view !== "past") {  // 明日の狙い台の画面でだけ登録・解除できる
+    const t = nextDate(), pb = h("div", "pickbox" + (pOn ? " on" : ""));
+    const ttl = h("div", "pb-title"); ttl.append(legendPick(), `${t.getMonth() + 1}/${t.getDate()}（${WD[t.getDay()]}）の手入力の狙い台`);
+    const row = h("div", "pb-row"), inp = h("input"); inp.type = "text"; inp.maxLength = 60; inp.enterKeyHint = "done";
+    inp.placeholder = "メモ（例: ポスターの示唆・据え置き狙い）"; inp.value = picksOn(pIso)[u] || ""; inp.setAttribute("aria-label", "狙い台のメモ");
+    const btn = h("button", "", pOn ? "外す" : "狙い台にする"); btn.type = "button";
+    btn.addEventListener("click", () => { setPick(pIso, u, pOn ? null : inp.value.trim()); renderAll(); });
+    inp.addEventListener("change", () => { if (isPick(pIso, u)) { setPick(pIso, u, inp.value.trim()); renderAll(); } });
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); if (!isPick(pIso, u)) { setPick(pIso, u, inp.value.trim()); renderAll(); } else inp.blur(); } });
+    row.append(inp, btn); pb.append(ttl, row);
+    if (!pOn) pb.appendChild(h("p", "note", "登録すると島図で赤枠・旗マークになります。この端末だけに保存されます。"));
+    sh.appendChild(pb);
+  }
+  sh.appendChild(spark(u));
   const st = h("div", "stats");
   const win = x.diff.filter(v => v != null), wins = win.filter(v => v > 0).length;
   [["前日", fmt(prev(u)), prev(u) > HIT], ["7日合計", fmt(sum(x.diff.slice(-7)))], ["30日合計", fmt(sum(x.diff.slice(-30)))],
@@ -787,7 +876,7 @@ function setView(v, push = true) {
 function renderAll() {
   if (!D) return;
   renderModelSeg();
-  if (state.view === "next") { renderReco(); renderCtx(); renderPoster($("poster"), isoOf(nextDate())); renderNextMap(); }
+  if (state.view === "next") { renderReco(); renderMyPicks(); renderCtx(); renderPoster($("poster"), isoOf(nextDate())); renderNextMap(); }
   if (state.view === "past") renderPast();
   renderSheet();
 }

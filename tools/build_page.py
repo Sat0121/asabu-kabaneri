@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/kabaneri.template.html と VVV2 の共通CSS から index.html(麻生ハッピー) と eagle.html(イーグル麻生) を作る。"""
+"""tools/kabaneri.template.html と VVV2 の共通CSS から各店のページ(asabu.html・eagle.html …)を、tools/hub.template.html から入口の index.html(店を選ぶ)を作る。"""
 import re, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 syms = ""
@@ -9,7 +9,7 @@ for f in sorted((ROOT / "vendor/icons").glob("*.svg")):
 sprite = f'<svg width="0" height="0" style="position:absolute" aria-hidden="true">{syms}</svg>'
 import json
 HALLS = [
-  dict(id="asabu", out="index.html", data="data.json", name="麻生ハッピー", short="ハッピー",
+  dict(id="asabu", out="asabu.html", data="data.json", name="麻生ハッピー", short="ハッピー",
        whereL="781側の列", whereR="756側の列", headL="781〜815", headR="756〜780", top="", counter="カウンター側", aisle="通路", emptyL="", **{"from": "カウンター側から"}, about="about2_asabu.html"),
   dict(id="eagle", out="eagle.html", data="eagle.json", name="クラブイーグル麻生", short="イーグル",
        whereL="46〜56の島", whereR="57〜68の島", headL="46〜56の島", headR="57〜68の島", top="道路側", counter="中央通路側", aisle="", emptyL="←喫煙所", **{"from": "中央通路側から"}, about="about2_eagle.html"),
@@ -24,7 +24,7 @@ HALLS = [
 ]
 for h in HALLS: h.setdefault("short", h["name"])
 HALLS[0]["short"] = "麻生ハッピー"; HALLS[1]["short"] = "イーグル麻生"
-PAGES = {h["id"]: (h["out"] if h["out"] != "index.html" else "./?h=asabu") for h in HALLS}
+PAGES = {h["id"]: h["out"] for h in HALLS}
 base_css = (ROOT / "tools/vvv2_base.css.html").read_text(encoding="utf-8")
 tpl = (ROOT / "tools/kabaneri.template.html").read_text(encoding="utf-8").replace("__BASE_CSS__", base_css)
 for H in HALLS:
@@ -35,3 +35,14 @@ for H in HALLS:
     assert "__" not in html.replace("__proto__", ""), "置換漏れ"
     (ROOT / H["out"]).write_text(html, encoding="utf-8")
     print(H["out"], "を作成", len(html), "bytes")
+
+# 入口(店を選ぶ): 各店の要約をページに埋め込む(オフラインでもすぐ出るように)
+hub = []
+for H in HALLS:
+    d = json.loads((ROOT / H["data"]).read_text(encoding="utf-8"))
+    r1 = min(d["units"], key=lambda u: d["units"][u]["rank3"] or 999)
+    hub.append(dict(id=H["id"], name=H["name"], page=H["out"], units=len(d["units"]), n=len(d["days"]), asof=d["asof"], avg=d["dayAvg"][-1], ai1=r1))
+html = (ROOT / "tools/hub.template.html").read_text(encoding="utf-8").replace("__BASE_CSS__", base_css).replace("__HUB__", json.dumps(hub, ensure_ascii=False))
+assert "__" not in html.replace("__proto__", ""), "置換漏れ"
+(ROOT / "index.html").write_text(html, encoding="utf-8")
+print("index.html(店を選ぶ) を作成", len(html), "bytes")

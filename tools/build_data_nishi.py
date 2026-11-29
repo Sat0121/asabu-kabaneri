@@ -55,6 +55,8 @@ kind = pd.Series(["祝日" if d in jp else ("土日" if d.dayofweek >= 5 else "�
 HSTAT = {k: {"mean": round(float(dayavg[kind == k].mean())), "median": round(float(dayavg[kind == k].median())), "n": int((kind == k).sum())} for k in ("祝日", "土日", "平日") if (kind == k).any()}
 days = sorted(cur.date.unique())
 piv = lambda k: cur.pivot(index="date", columns="machine", values=k).reindex(days)
+BO = piv("bb").fillna(0) + piv("rb").fillna(0)  # ボーナス回数(BB+RB)。両方空の日は空
+BO = BO.where(piv("bb").notna() | piv("rb").notna())
 D, G = piv("diff"), piv("games")
 out = {
   "hall": "nishi",
@@ -82,6 +84,7 @@ for u in units_now:
       "why": [],
       "diff": [None if pd.isna(x) else int(x) for x in D[u]],
       "g": [None if pd.isna(x) else int(x) for x in G[u]],
+      "bo": [None if pd.isna(x) else int(x) for x in BO[u]],
     }
 # 過去日の推奨(その日より前のデータだけで順位付け)
 past = []

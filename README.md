@@ -8,8 +8,8 @@ slot-eye の台別データ（差枚・回転数）から、麻生ハッピー�
 
 | ファイル | 中身 |
 |---|---|
-| `index.html` | サイト本体（Material Design 3・スマホ向け。`tools/build_page.py` が作る） |
-| `tools/index.template.html` | サイト本体の元ファイル（編集はこちら） |
+| `index.html` | 入口「店を選ぶ」（`tools/hub.template.html` から `tools/build_page.py` が作る。各店の要約を埋め込む） |
+| `asabu.html`・`eagle.html`・`n24.html`・`nishi.html`・`minami6.html`・`himawari.html` | 各店のページ（`tools/kabaneri.template.html` から `tools/build_page.py` が作る） |
 | `data.json` | サイトが読むデータ（`tools/build_data.py` が作る） |
 | `kabaneri_history.txt` | 蓄積データ。1行1日、`日付: 台=差枚/回転数 ...` |
 | `tools/picker.py` | 狙い度の計算と過去日での検証 |
@@ -25,6 +25,14 @@ slot-eye の台別データ（差枚・回転数）から、麻生ハッピー�
 
 ランキングだけ見たいときは `python3 tools/picker.py kabaneri_history.txt`（1〜3台向け）、`--wide`（5台以上向け）。
 過去日での成績は `--backtest` で確認できる。
+
+## 作り直し（2026-11-29）: 店を選ぶ・AIのON/OFF・条件で探す・属性
+
+- **入口**：`index.html` は「店を選ぶ」画面（前回見た店がいちばん上）。麻生ハッピーは `asabu.html` に移した。アプリの「台選び」ボタン（サイトの先頭を開く）はこの画面に来る。各店ページの左上の四角いボタンで戻る。
+- **AI Recommend の ON/OFF**：入口と「明日の狙い台」のスイッチ（全店共通・端末に保存 `kb-ai`）。OFFでは AIの順位・マーク・除外・打率・理由を出さず、島図は前日の差枚で色分けする。
+- **属性**（過去データ › 属性）：1台1日ごとに付く印。G数・差枚・店平均との差枚・ボーナス回数（BB+RB。麻生ハッピーはデータなし）を、超え/以上/以下/未満 で比べる。店ごとに端末へ保存（`kb-attrs-店`）。編集画面ではその店の分布（中央値・上位25%など）から目安を出す。台×直近14日の表と、その日の島図（属性の点）で見る。
+- **条件で探す**（下のタブ）：条件 A〜D（属性の回数／その日がある・ない／合計・平均／連続）を AND・OR・XOR（1つだけ）・NAND・式（カッコ・NOT、左から順に計算）で組む。明日に当てはまる台（紫の枠）と、過去に毎日その条件で選んでいたときの成績（その日より前のデータだけで判定）を出す。条件は名前を付けて保存でき（`kb-qsaved-店`）、「明日の島図に表示」で明日の島図にも紫の枠を出す。
+- データ：各店のJSONの台ごとに `bo`（日ごとのボーナス回数 BB+RB）を追加（`build_data_eagle/n24/nishi/minami6/himawari.py`）。
 
 ## 狙い度のルール
 

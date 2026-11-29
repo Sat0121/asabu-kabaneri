@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kabaneri｜店を選ぶ</title>
+<meta name="description" content="カバネリ海門決戦の台選び。店を選ぶ画面。">
+<meta name="theme-color" content="#fbfbfe" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111317" media="(prefers-color-scheme: dark)">
+__BASE_CSS__
+<style>
+[hidden] { display: none !important; }
+:root { --md-sys-color-on-surface: var(--on-surface); --md-sys-color-surface: var(--surface); --md-sys-color-surface-container: var(--surface-c);
+  --md-sys-color-surface-container-high: var(--surface-c-high); --md-sys-color-tertiary-container: var(--tert-container); --md-sys-color-on-tertiary-container: var(--on-tert-container); }
+.top { display: flex; align-items: flex-end; gap: 12px; }
+.top > div { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.top .kb-back { align-self: center; margin-left: -8px; }
+.sec { font: 600 13px var(--body); color: var(--on-surface-var); margin: 18px 6px 8px; }
+.halls { display: grid; gap: 10px; }
+a.hall { display: grid; gap: 10px; padding: 16px 16px 14px; border-radius: 24px; background: var(--surface-c-low); color: var(--on-surface); text-decoration: none; position: relative; overflow: hidden; }
+a.hall::after { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; transition: opacity .2s var(--ease); pointer-events: none; }
+a.hall:active::after { opacity: .1; }
+@media (hover: hover) { a.hall:hover::after { opacity: .05; } }
+a.hall.last { background: var(--primary-container); color: var(--on-primary-container); }
+.hall .hd { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.hall .nm { font: 700 19px/1.2 var(--display); letter-spacing: -0.01em; }
+.hall .meta { margin-left: auto; font: 400 12px var(--body); opacity: .75; white-space: nowrap; }
+.hall .hd svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; }
+.hall .st { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.hall .st div { display: grid; gap: 1px; padding: 8px 10px; border-radius: 14px; background: var(--surface-c-lowest); color: var(--on-surface); min-width: 0; }
+.hall .st span { font: 400 11px var(--body); color: var(--on-surface-var); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hall .st b { font: 600 16px/1.2 var(--display); white-space: nowrap; }
+.hall .st b.pick { color: var(--pick, #d4241b); }
+.aisw { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 20px; background: var(--surface-c-low); margin-top: 18px; }
+.aisw span { flex: 1; font: 500 14px var(--body); }
+.aisw small { display: block; font: 400 12px var(--body); color: var(--on-surface-var); }
+.switch { width: 52px; height: 32px; border-radius: 999px; border: 2px solid var(--outline); background: var(--surface-c-highest); position: relative; cursor: pointer; flex: none; padding: 0; }
+.switch::before { content: ""; position: absolute; top: 50%; left: 6px; width: 16px; height: 16px; border-radius: 999px; background: var(--outline); transform: translateY(-50%); transition: all .2s var(--ease); }
+.switch[aria-checked="true"] { background: var(--primary); border-color: var(--primary); }
+.switch[aria-checked="true"]::before { left: 24px; width: 24px; height: 24px; background: var(--on-primary); }
+:root { --pick: #d4241b; } @media (prefers-color-scheme: dark) { :root { --pick: #ff6a5c; } }
+</style>
+</head>
+<body>
+<main class="page" id="page">
+  <div class="top" id="appbar">
+    <div>
+      <h1>台選び</h1>
+      <small>店を選ぶ · カバネリ海門決戦 · <span id="today"></span></small>
+    </div>
+  </div>
+  <div id="lastWrap" hidden><div class="sec">前回見た店</div><div class="halls" id="last"></div></div>
+  <div class="sec">すべての店</div>
+  <div class="halls" id="all"></div>
+  <div class="aisw">
+    <span>AI Recommend を表示<small>OFFにすると、AIの順位・マーク・打率を出さずにデータと条件検索だけで選べます（全店共通）。</small></span>
+    <button type="button" class="switch" id="aiSw" role="switch" aria-label="AI Recommend を表示"></button>
+  </div>
+  <p class="note" style="margin-top: 14px">店を押すと、その店の「明日の狙い台」が開きます。手入力の狙い台・属性・保存した条件はこの端末に店ごとに保存しています。</p>
+</main>
+<script>
+const HUB = __HUB__;
+const WD = "日月火水木金土";
+const store = { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const fmt = v => v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(Math.round(v)).toLocaleString("ja-JP");
+const md = s => { const [, m, d] = s.split("-").map(Number); return `${m}/${d}`; };
+const isoOf = t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+function h(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+const now = new Date(); document.getElementById("today").textContent = `${now.getMonth() + 1}/${now.getDate()}（${WD[now.getDay()]}）`;
+let POSTERS = null; try { POSTERS = JSON.parse(store.get("kb-posters", "null")); } catch {}
+function pickCount(id, x) {
+  try {
+    const p = (JSON.parse(store.get("kb-picks", "{}")) || {})[id] || {};
+    const t = new Date(x.asof + "T00:00:00"); t.setDate(t.getDate() + 1); const n = new Date(); n.setHours(0, 0, 0, 0);
+    return Object.keys(p[isoOf(n > t ? n : t)] || {}).length;
+  } catch { return 0; }
+}
+function savedCount(id) { try { return (JSON.parse(store.get("kb-qsaved-" + id, "[]")) || []).length; } catch { return 0; } }
+function card(x, last) {
+  const a = h("a", "hall" + (last ? " last" : "")); a.href = x.page;
+  const hd = h("div", "hd"); hd.append(h("span", "nm", x.name), h("span", "meta", `${x.units}台 · ${x.n}日分`));
+  hd.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>');
+  const st = h("div", "st"), ai = store.get("kb-ai", "1") === "1";
+  const cell = (l, v, cls) => { const d = h("div"); d.append(h("span", "", l), h("b", cls || "", v)); st.appendChild(d); };
+  cell(`${md(x.asof)} の平均`, fmt(x.avg));
+  const pk = pickCount(x.id, x), sv = savedCount(x.id);
+  if (ai) cell("AI 1位", x.ai1 || "—");
+  else cell("保存した条件", `${sv}件`);
+  if (pk) cell("手入力の狙い台", `${pk}台`, "pick");
+  else { const t = new Date(x.asof + "T00:00:00"); t.setDate(t.getDate() + 1); const has = POSTERS && POSTERS.days && (POSTERS.days[isoOf(t)] || {})[x.id]; cell(`${md(isoOf(t))}のポスター`, has ? "あり" : "—"); }
+  a.append(hd, st);
+  a.addEventListener("click", () => store.set("kb-hall", x.id));
+  return a;
+}
+function render() {
+  const last = store.get("kb-hall", ""), L = HUB.find(x => x.id === last);
+  const lw = document.getElementById("lastWrap"), lb = document.getElementById("last"), all = document.getElementById("all");
+  lb.textContent = ""; all.textContent = "";
+  lw.hidden = !L; if (L) lb.appendChild(card(L, true));
+  HUB.forEach(x => all.appendChild(card(x, false)));
+  const sw = document.getElementById("aiSw"); sw.setAttribute("aria-checked", store.get("kb-ai", "1") === "1" ? "true" : "false");
+}
+document.getElementById("aiSw").addEventListener("click", () => { store.set("kb-ai", store.get("kb-ai", "1") === "1" ? "0" : "1"); render(); });
+window.addEventListener("pageshow", render);
+render();
+fetch("posters.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : Promise.reject()).then(p => { POSTERS = p; store.set("kb-posters", JSON.stringify(p)); render(); }).catch(() => {});
+if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {})); }
+</script>
+</body></html>

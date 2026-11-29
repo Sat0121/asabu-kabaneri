@@ -300,6 +300,110 @@ svg.kmap { display: block; width: 100%; height: auto; touch-action: manipulation
 .pickbox button { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 9999px; background: var(--pick); color: #fff; font: 600 14px var(--body); cursor: pointer; }
 .pickbox.on button { background: transparent; color: var(--pick); box-shadow: inset 0 0 0 1.5px var(--pick); }
 .pickbox .note { margin: 0; }
+/* ===== 2026-11 作り直し: 店一覧・AIのON/OFF・条件で探す・属性 ===== */
+nav.tabs div { grid-template-columns: repeat(4, 1fr); }
+nav.tabs .ind { width: 56px; }
+.hubbtn { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-c-high); color: var(--on-surface); align-self: center; }
+.hubbtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.aisw { display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 16px; border-radius: 9999px; background: var(--surface-c-low); }
+.aisw span { flex: 1; font: 600 14px var(--body); }
+.aisw small { font: 400 12px var(--body); color: var(--on-surface-var); }
+.switch { width: 52px; height: 32px; border-radius: 999px; border: 2px solid var(--outline); background: var(--surface-c-highest); position: relative; cursor: pointer; flex: none; padding: 0; }
+.switch::before { content: ""; position: absolute; top: 50%; left: 6px; width: 16px; height: 16px; border-radius: 999px; background: var(--outline); transform: translateY(-50%); transition: all .2s var(--ease); }
+.switch::after { display: none; }
+.switch[aria-checked="true"] { background: var(--primary); border-color: var(--primary); }
+.switch[aria-checked="true"]::before { left: 22px; width: 24px; height: 24px; background: var(--on-primary); }
+:root { --hit: #6d3fc0; --hit-soft: #ede5fb; --on-hit-soft: #2e1567; }
+@media (prefers-color-scheme: dark) { :root { --hit: #c4a6ff; --hit-soft: #33225a; --on-hit-soft: #ece2ff; } }
+.kmap .cell.hit rect.base { stroke: var(--hit); stroke-width: 3.5; }
+.kmap .cell.aon rect.base { stroke: var(--primary); stroke-width: 3; }
+.kmap .cell.hit.sel rect.base { stroke-width: 5.5; }
+.kmap .hitin { fill: none; stroke: var(--hit); stroke-width: 2.5; pointer-events: none; }
+.kmap .adot { stroke: var(--surface-c-lowest); stroke-width: 1; }
+.chipb { min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--outline); background: transparent; font: 500 13px var(--body); color: var(--on-surface); cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.chipb[aria-pressed="true"] { background: var(--secondary-container); color: var(--on-secondary-container); border-color: transparent; font-weight: 600; }
+.chipb.on { background: var(--hit); color: #fff; border-color: var(--hit); }
+@media (prefers-color-scheme: dark) { .chipb.on { color: #1b0f33; } }
+.chipb .dot, .adot-i { width: 10px; height: 10px; border-radius: 999px; flex: none; display: inline-block; }
+.hscroll { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-inline: -20px; padding: 2px 20px; }
+.hscroll::-webkit-scrollbar { display: none; }
+.hscroll .chipb { flex: none; }
+.wrapchips { display: flex; flex-wrap: wrap; gap: 6px; }
+#qConds { gap: 10px; }
+.qc { background: var(--surface-c-low); border-radius: 24px; padding: 16px; display: grid; gap: 10px; }
+.qc-head { display: flex; align-items: center; gap: 8px; }
+.qbadge { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; color: #fff; font: 700 14px var(--body); flex: none; }
+.qc-head .t { flex: 1; min-width: 0; font: 600 13px/1.4 var(--body); }
+.qc-head .n { font: 600 12px var(--body); color: var(--hit); white-space: nowrap; }
+.qx { width: 32px; height: 32px; border: 0; border-radius: 999px; background: var(--surface-c-high); display: grid; place-items: center; cursor: pointer; flex: none; color: var(--on-surface-var); }
+.qx svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; fill: none; }
+.qtype { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.qtype .chipb { justify-content: center; }
+.qline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 400 14px var(--body); }
+.qsel { min-height: 40px; max-width: 100%; border: 1px solid var(--outline); border-radius: 12px; padding: 0 8px; background: var(--surface-c-lowest); color: var(--on-surface); font: 500 14px var(--body); }
+.step { display: inline-flex; align-items: center; border: 1px solid var(--outline); border-radius: 12px; overflow: hidden; background: var(--surface-c-lowest); }
+.step button { width: 40px; height: 40px; border: 0; background: transparent; font: 600 18px var(--body); color: var(--on-surface); cursor: pointer; }
+.step b { min-width: 44px; padding: 0 2px; text-align: center; font: 600 15px var(--body); }
+.qadd { min-height: 48px; border-radius: 16px; border: 1.5px dashed var(--outline); background: transparent; font: 600 14px var(--body); color: var(--on-surface); cursor: pointer; }
+.qmodes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.qmodes button { display: grid; justify-items: start; gap: 2px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--outline); background: var(--surface-c-lowest); color: var(--on-surface); cursor: pointer; text-align: left; font: 600 14px var(--body); }
+.qmodes button small { font: 400 11px var(--body); opacity: .8; }
+.qmodes button[aria-pressed="true"] { background: var(--hit); border-color: var(--hit); color: #fff; }
+@media (prefers-color-scheme: dark) { .qmodes button[aria-pressed="true"] { color: #1b0f33; } }
+.qmodes button.wide { grid-column: 1 / -1; }
+.qexpr { min-height: 48px; border-radius: 12px; background: var(--surface-c-lowest); padding: 10px 12px; font: 600 16px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0; word-break: break-all; }
+.qkeys { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.qkeys button { min-height: 44px; border-radius: 12px; border: 0; background: var(--surface-c-high); font: 600 14px var(--body); color: var(--on-surface); cursor: pointer; }
+.qsum { border-radius: 14px; background: var(--hit-soft); color: var(--on-hit-soft); padding: 10px 12px; font: 400 13px/1.6 var(--body); white-space: pre-line; }
+.qsum b { display: block; }
+.qhead { display: flex; align-items: baseline; gap: 8px; }
+.qhead .big { margin-left: auto; font: 700 24px var(--display); color: var(--hit); }
+.qerr { color: #b3261e; font: 500 13px var(--body); }
+.qrows .row { grid-template-columns: 52px minmax(0, 1fr) auto; }
+.qrows .ok { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 8px; font: 600 12px var(--body); color: #fff; margin: 0 4px 4px 0; }
+.qrows .ng { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 8px; font: 600 12px var(--body); color: var(--on-surface-var); box-shadow: inset 0 0 0 1px var(--outline); margin: 0 4px 4px 0; }
+.qrows .side { font: 400 12px/1.4 var(--body); color: var(--on-surface-var); text-align: right; white-space: pre-line; }
+.qbt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.qbt div { background: var(--surface-c-lowest); border-radius: 16px; padding: 10px 12px; display: grid; gap: 2px; }
+.qbt b { font: 600 22px var(--display); }
+.qbt b.good { color: var(--hit); }
+.qbt span { font: 400 11px var(--body); color: var(--on-surface-var); }
+.qbtns { display: flex; gap: 8px; flex-wrap: wrap; }
+.qbtns button { flex: 1 1 140px; min-height: 48px; border-radius: 999px; font: 600 15px var(--body); cursor: pointer; border: 1.5px solid var(--hit); background: transparent; color: var(--hit); }
+.qbtns button.fill { background: var(--hit); color: #fff; }
+@media (prefers-color-scheme: dark) { .qbtns button.fill { color: #1b0f33; } }
+.qsaved { display: flex; align-items: center; gap: 0; }
+.qsaved .chipb { border-radius: 10px 0 0 10px; }
+.qsaved .del { border-radius: 0 10px 10px 0; border-left: 0; padding: 0 8px; }
+.amx { display: grid; gap: 2px; align-items: center; font: 400 10px var(--body); color: var(--on-surface-var); }
+.amx .u { font: 600 12px var(--body); color: var(--on-surface); }
+.amx .c { height: 18px; border-radius: 4px; background: var(--surface-c-high); }
+.amx .h { display: grid; justify-items: center; padding: 2px 0; border: 0; border-radius: 6px; background: transparent; font: 500 10px/1.2 var(--body); color: var(--on-surface-var); cursor: pointer; }
+.amx .h.we { color: #c2410c; }
+.amx .h[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
+.amx .cnt { text-align: right; font: 600 12px var(--body); color: var(--on-surface); }
+.amx .ft { text-align: center; font-weight: 600; }
+.attr-top { display: flex; align-items: center; gap: 8px; }
+.backbtn { width: 44px; height: 44px; border: 0; border-radius: 999px; background: transparent; display: grid; place-items: center; cursor: pointer; color: var(--on-surface); margin-left: -8px; }
+.backbtn svg { width: 24px; height: 24px; fill: currentColor; }
+#attrList .row { grid-template-columns: 16px minmax(0, 1fr) auto; }
+#attrList .row[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--primary); }
+#attrList .rule { font: 400 12px var(--body); color: var(--on-surface-var); }
+.attr-ed label { display: grid; gap: 6px; font: 600 12px var(--body); color: var(--on-surface-var); }
+.attr-ed input, .attr-ed select { min-height: 44px; border: 1px solid var(--outline); border-radius: 12px; padding: 0 12px; background: var(--surface-c-lowest); color: var(--on-surface); font: 400 16px var(--body); width: 100%; min-width: 0; box-sizing: border-box; }
+.attr-ed .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.attr-ed .vrow { display: flex; gap: 8px; align-items: center; }
+.attr-ed .vrow input { flex: 1; }
+.sw { display: flex; gap: 8px; flex-wrap: wrap; }
+.sw button { width: 32px; height: 32px; border-radius: 999px; border: 0; cursor: pointer; }
+.sw button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface-c-low), 0 0 0 4px var(--on-surface); }
+.apv { border-radius: 16px; background: var(--surface-c-lowest); padding: 12px; display: grid; gap: 8px; font: 400 13px/1.5 var(--body); }
+.apv .bars { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 3px; align-items: end; height: 56px; }
+.apv .bars span { border-radius: 3px 3px 0 0; }
+.btnrow { display: flex; gap: 8px; }
+.btnrow button { flex: 1; min-height: 48px; border-radius: 999px; font: 600 15px var(--body); cursor: pointer; border: 0; background: var(--primary); color: var(--on-primary); }
+.btnrow button.danger { flex: none; padding: 0 18px; background: transparent; color: #b3261e; border: 1.5px solid #b3261e; }
+.btnrow button.ghost { flex: none; padding: 0 16px; background: transparent; color: var(--on-surface); border: 1px solid var(--outline); }
 </style>
 </head>
 <body>
@@ -309,7 +413,8 @@ svg.kmap { display: block; width: 100%; height: auto; touch-action: manipulation
       <h1>Kabaneri</h1>
       <small>ハッピー二十四軒 · <span id="range">読み込み中…</span></small>
     </div>
-    <label class="halls"><select id="hallSel" aria-label="店舗を選ぶ"><option value="./?h=asabu" data-id="asabu">麻生ハッピー</option><option value="eagle.html" data-id="eagle">イーグル麻生</option><option value="n24.html" data-id="n24" selected>ハッピー二十四軒</option><option value="nishi.html" data-id="nishi">ハッピー西町</option><option value="minami6.html" data-id="minami6">ハッピー南6条</option><option value="himawari.html" data-id="himawari">豊平ひまわり</option></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>
+    <a class="hubbtn" href="./" aria-label="店を選ぶ（一覧）"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></a>
+    <label class="halls"><select id="hallSel" aria-label="店舗を選ぶ"><option value="asabu.html" data-id="asabu">麻生ハッピー</option><option value="eagle.html" data-id="eagle">イーグル麻生</option><option value="n24.html" data-id="n24" selected>ハッピー二十四軒</option><option value="nishi.html" data-id="nishi">ハッピー西町</option><option value="minami6.html" data-id="minami6">ハッピー南6条</option><option value="himawari.html" data-id="himawari">豊平ひまわり</option></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>
   </div>
 
   <div class="offline" id="offline" role="status" hidden></div>
@@ -317,10 +422,12 @@ svg.kmap { display: block; width: 100%; height: auto; touch-action: manipulation
     <button type="button" data-p="map">マップ</button>
     <button type="button" data-p="units">台</button>
     <button type="button" data-p="days">日付</button>
+    <button type="button" data-p="attrs">属性</button>
   </div>
 
   <!-- 明日の狙い台 -->
   <section class="view" id="v-next">
+    <div class="aisw"><span>AI Recommend</span><button type="button" class="switch" id="aiSw" role="switch" aria-label="AI Recommend を表示"></button></div>
     <div class="seg" id="modelSeg" role="group" aria-label="打つ台数">
       <button type="button" data-m="r3">1〜3台を打つ</button>
       <button type="button" data-m="r4">5台以上を押さえる</button>
@@ -334,6 +441,22 @@ svg.kmap { display: block; width: 100%; height: auto; touch-action: manipulation
     <p class="note" id="mapNote"></p>
     <div class="block" id="recoWhy"></div>
     <div class="block" id="others"></div>
+  </section>
+
+  <!-- 条件で探す -->
+  <section class="view" id="v-search" hidden>
+    <div class="block" id="qPresets"></div>
+    <div id="qConds" class="view"></div>
+    <div class="block" id="qMode"></div>
+    <div class="block" id="qResult"></div>
+    <div class="block" id="qBack"></div>
+  </section>
+
+  <!-- 属性の編集（過去データ・条件で探すから開く） -->
+  <section class="view" id="v-attr" hidden>
+    <div class="attr-top"><button type="button" class="backbtn" id="attrBack" aria-label="戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button><h2 class="block-title">属性</h2><span class="label">1台1日ごとに付く印 · この店だけ</span></div>
+    <div class="rows" id="attrList"></div>
+    <div class="block attr-ed" id="attrEd"></div>
   </section>
 
   <!-- 過去データ -->
@@ -358,6 +481,13 @@ svg.kmap { display: block; width: 100%; height: auto; touch-action: manipulation
         <svg class="chart daybars" id="dayChart" viewBox="0 0 360 150" role="img" aria-label="日別の全台平均差枚"></svg>
       </div>
       <div class="rows day-list" id="dayList"></div>
+    </div>
+    <div id="pastAttrs" class="view" hidden>
+      <div class="block" id="amChips"></div>
+      <div class="block" id="amTable"></div>
+      <div class="stats" id="amStats"></div>
+      <div class="map-card"><svg id="map3" class="kmap" role="img" aria-label="この日の島図と属性"></svg></div>
+      <ul class="legend" id="legend3"></ul>
     </div>
   </section>
 
@@ -406,13 +536,13 @@ svg.kmap { display: block; width: 100%; height: auto; touch-action: manipulation
 
 <nav class="tabs" aria-label="画面"><div>
   <button type="button" data-v="next"><span class="ind"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg></span><span>明日の狙い台</span></button>
+  <button type="button" data-v="search"><span class="ind"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><span>条件で探す</span></button>
   <button type="button" data-v="past"><span class="ind"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span>過去データ</span></button>
-  <button type="button" data-v="about"><span class="ind"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span>Recommendの説明</span></button>
+  <button type="button" data-v="about"><span class="ind"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span>説明</span></button>
 </div></nav>
 
 <script>
-const HALL = {"id": "n24", "data": "n24.json", "whereL": "1156〜1165の列", "whereR": "1133〜1155の列", "headL": "1156〜1165", "headR": "1133〜1155", "top": "", "counter": "", "aisle": "通路", "emptyL": "", "from": "下から", "pages": {"asabu": "./?h=asabu", "eagle": "eagle.html", "n24": "n24.html", "nishi": "nishi.html", "minami6": "minami6.html", "himawari": "himawari.html"}};
-try { const last = localStorage.getItem("kb-hall"); if (HALL.id === "asabu" && last && last !== "asabu" && HALL.pages[last] && !/[?&]h=asabu/.test(location.search)) location.replace(HALL.pages[last] + location.hash); } catch {}
+const HALL = {"id": "n24", "data": "n24.json", "whereL": "1156〜1165の列", "whereR": "1133〜1155の列", "headL": "1156〜1165", "headR": "1133〜1155", "top": "", "counter": "", "aisle": "通路", "emptyL": "", "from": "下から", "pages": {"asabu": "asabu.html", "eagle": "eagle.html", "n24": "n24.html", "nishi": "nishi.html", "minami6": "minami6.html", "himawari": "himawari.html"}};
 const NS = "http://www.w3.org/2000/svg";
 const $ = id => document.getElementById(id);
 const WD = "日月火水木金土";
@@ -519,14 +649,18 @@ function drawMap(svg, opt) {
     if (!U(u)) { el("rect", { class: "base", x, y, width: CW, height: CH, rx: 10, fill: "var(--none)" }, g); el("text", { class: "no", x: x + 12, y: y + CH / 2, fill: "var(--none-ink)" }, g).textContent = u; return; }
     const ex = opt.ex && opt.ex(u), [bg, ink] = fillOf(ex ? -1 : opt.fill(u), opt.pal);
     const pk = !!(opt.pick && opt.pick(u));
-    if (ex) g.classList.add("ex"); if (state.sel === u) g.classList.add("sel"); if (pk) g.classList.add("pick");
+    const ht = !!(opt.hit && opt.hit(u)), ao = !!(opt.aon && opt.aon(u));
+    if (ex) g.classList.add("ex"); if (state.sel === u) g.classList.add("sel"); if (pk) g.classList.add("pick"); else if (ht) g.classList.add("hit"); else if (ao) g.classList.add("aon");
     el("rect", { class: "base", x, y, width: CW, height: CH, rx: 10, fill: ex ? `url(#hatch-${svg.id})` : bg }, g);
+    if (pk && ht) el("rect", { class: "hitin", x: x + 4, y: y + 4, width: CW - 8, height: CH - 8, rx: 7 }, g);  // 手入力と条件の両方: 赤の内側に紫
     if (pk) pickMark(g, x + 15, y + CH / 2, 20);
     el("text", { class: "no", x: x + (pk ? 29 : 12), y: y + CH / 2, fill: ink }, g).textContent = (opt.warn && opt.warn(u) ? "⚠" : "") + u;
     el("text", { class: "val", x: x + CW - 10, y: y + CH / 2, fill: ink }, g).textContent = ex ? "狙わない" : opt.val(u);
     const m = opt.mark && opt.mark(u);
     if (m) aiMark(g, x + CW * (pk ? 0.63 : 0.55), y + CH / 2, m.rank, m.miss, opt.solid);
-    g.setAttribute("aria-label", `${u}番 ${pk ? "手入力の狙い台 " : ""}${ex ? "狙わない" : opt.val(u)}${m ? ` AI Recommend ${m.rank}位` : ""}`);
+    const ds = opt.dots ? opt.dots(u).slice(0, 6) : [];
+    ds.forEach((c, k) => el("circle", { class: "adot", cx: x + 64 + k * 9, cy: y + CH / 2, r: 3.6, fill: c }, g));
+    g.setAttribute("aria-label", `${u}番 ${pk ? "手入力の狙い台 " : ""}${ht ? "条件に当てはまる " : ""}${ex ? "狙わない" : opt.val(u)}${m ? ` AI Recommend ${m.rank}位` : ""}`);
     g.addEventListener("click", () => openSheet(u));
     g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSheet(u); } });
   };
@@ -679,7 +813,18 @@ function renderPoster(box, iso) {
 }
 function renderNextMap() {
   const reco = RECO(), iso = pickIso(), anyPick = Object.keys(picksOn(iso)).some(u => U(u));
+  const qs = qShow() ? qHits() : null, hitSet = qs && !qs.err ? qs.set : null;
+  if (!aiOn()) {  // AI OFF: 前日の差枚で色分け。AIの順位・マーク・除外は出さない
+    drawMap($("map"), { fill: u => tierDiff(prev(u)), val: u => kfmt(prev(u)), pick: u => isPick(iso, u), hit: hitSet ? (u => hitSet.has(u)) : null });
+    const lg = $("legend"); lg.textContent = "";
+    if (anyPick) { const lp = h("li"); lp.append(legendPick(), "手入力の狙い台（赤枠）"); lg.appendChild(lp); }
+    if (hitSet) { const lq = h("li"), i = h("i"); i.style.boxShadow = "inset 0 0 0 3px var(--hit)"; lq.append(i, `「${qName()}」に当てはまる ${hitSet.size}台（紫枠）`); lg.appendChild(lq); }
+    [["--h4", "+5,000以上"], ["--h3", "+2,000以上"], ["--h2", "0以上"], ["--h1", "マイナス"]].forEach(([v, t]) => { const li = h("li"); const i = h("i"); i.style.background = `var(${v})`; li.append(i, t); lg.appendChild(li); });
+    $("mapNote").textContent = `AI Recommend はOFFです。色と右の数字は前日（${md(D.asof)}）の差枚。台をタップすると成績が出て、手入力の狙い台（赤枠・旗マーク）にも登録できます。${hitSet ? "" : "「条件で探す」で作った条件も、ここに紫の枠で出せます。"}`;
+    return;
+  }
   drawMap($("map"), {
+    hit: hitSet ? (u => hitSet.has(u)) : null,
     fill: tierScore, pal: GTIER, solid: true, val: u => `${U(u)[rankKey()]}位`, ex: u => U(u).excluded,
     warn: u => prev(u) > D.excludeThreshold || !!U(u).big5,
     mark: u => { const r = reco.indexOf(u); return r >= 0 ? { rank: r + 1 } : null; },
@@ -688,6 +833,7 @@ function renderNextMap() {
   const lg = $("legend"); lg.textContent = "";
   const li1 = h("li"); li1.append(legendMark(1, false, true), "AI Recommend（数字が順位）"); lg.appendChild(li1);
   if (anyPick) { const lp = h("li"); lp.append(legendPick(), "手入力の狙い台（赤枠）"); lg.appendChild(lp); }
+  if (hitSet) { const lq = h("li"), i = h("i"); i.style.boxShadow = "inset 0 0 0 3px var(--hit)"; lq.append(i, `「${qName()}」に当てはまる ${hitSet.size}台（紫枠）`); lg.appendChild(lq); }
   [["--g4", "狙い度 上位20%"], ["--g3", "〜45%"], ["--g2", "〜75%"], ["--g1", "下位"]].forEach(([v, t]) => { const li = h("li"); const i = h("i"); i.style.background = `var(${v})`; li.append(i, t); lg.appendChild(li); });
   $("mapNote").textContent = `マークの数字がAI Recommendの順位、右の「○位」は候補${order().length}台の中での狙い度の順位です。斜線は狙わない台（前日+${D.excludeThreshold.toLocaleString()}枚超・メモ）。${HALL.id !== "asabu" ? "⚠は直近5日に+3,000枚超の日がある台（順位はそのまま）。" : "⚠は前日+3,000枚超。"}台をタップすると成績が出て、手入力の狙い台（赤枠・旗マーク）にも登録できます。`;
 }
@@ -736,11 +882,11 @@ function renderDates() {
   requestAnimationFrame(() => { const s = box.children[state.day]; if (s) box.scrollLeft = state.day === N - 1 ? box.scrollWidth : s.offsetLeft - box.clientWidth / 2 + s.offsetWidth / 2; });
 }
 function renderPastMap() {
-  const i = state.day, picks = pastPicks(i) || [];
+  const i = state.day, ai = aiOn(), picks = ai ? (pastPicks(i) || []) : [];
   const st = $("dayStats"); st.textContent = "";
   const vals = UNITS.map(u => U(u).diff[i]).filter(v => v != null), gs = UNITS.map(u => U(u).g[i]).filter(v => v != null);
   const hits = picks.filter(u => (U(u)?.diff[i] ?? -1e9) > HIT).length;
-  [["全台平均", fmt(D.dayAvg[i]), D.dayAvg[i] >= 500], ["平均回転数", gs.length ? Math.round(sum(gs) / gs.length).toLocaleString() + "G" : "—"], ["AIの当たり", picks.length ? `${hits}/${picks.length}台` : "—", hits >= 2]]
+  [["全台平均", fmt(D.dayAvg[i]), D.dayAvg[i] >= 500], ["平均回転数", gs.length ? Math.round(sum(gs) / gs.length).toLocaleString() + "G" : "—"], ai ? ["AIの当たり", picks.length ? `${hits}/${picks.length}台` : "—", hits >= 2] : [`+${HIT.toLocaleString()}超え`, `${vals.filter(v => v > HIT).length}台`]]
     .forEach(([l, v, r]) => { const d = h("div", "stat"); const b = h("b", r ? "red" : "", v); d.append(h("span", "label", l), b); st.appendChild(d); });
   drawMap($("map2"), {
     fill: u => tierDiff(U(u).diff[i]), val: u => kfmt(U(u).diff[i]),
@@ -749,11 +895,11 @@ function renderPastMap() {
     pick: u => isPick(D.days[i], u),
   });
   const lg = $("legend2"); lg.textContent = "";
-  const a = h("li"); a.append(legendMark(1), "当たり"); lg.appendChild(a);
+  if (ai) { const a = h("li"); a.append(legendMark(1), "当たり"); lg.appendChild(a); }
   if (Object.keys(picksOn(D.days[i])).some(u => U(u))) { const lp = h("li"); lp.append(legendPick(), "手入力の狙い台"); lg.appendChild(lp); }
-  const b = h("li"); b.append(legendMark(1, true), "外れ"); lg.appendChild(b);
+  if (ai) { const b = h("li"); b.append(legendMark(1, true), "外れ"); lg.appendChild(b); }
   [["--h4", "+5,000以上"], ["--h3", "+2,000以上"], ["--h2", "0以上"], ["--h1", "マイナス"]].forEach(([v, t]) => { const li = h("li"); const ic = h("i"); ic.style.background = `var(${v})`; li.append(ic, t); lg.appendChild(li); });
-  const dp = $("dayPicks"); dp.textContent = "";
+  const dp = $("dayPicks"); dp.textContent = ""; dp.hidden = !ai; if (!ai) return;
   dp.append(h("h2", "block-title", `${md(D.days[i])} のAI Recommend`));
   if (!picks.length) { dp.append(h("p", "note", "この日はデータの区切り直後のため、推奨を出していません。")); return; }
   const rows = h("div", "rows past-picks");
@@ -773,7 +919,8 @@ function strip(u) {
 const SORTS = { d30: ["30日差枚", u => sum(U(u).diff.slice(-30))], d7: ["7日差枚", u => sum(U(u).diff.slice(-7))], prev: ["前日", u => prev(u) ?? -1e9], rank: ["狙い度", u => -(U(u)[rankKey()] ?? 99)], no: ["台番号", u => -Number(u)] };
 function renderUnits() {
   const so = $("sorts"); so.textContent = "";
-  Object.entries(SORTS).forEach(([k, [t]]) => { const b = h("button", "", t); b.type = "button"; b.setAttribute("aria-pressed", state.sort === k ? "true" : "false"); b.addEventListener("click", () => { state.sort = k; renderUnits(); }); so.appendChild(b); });
+  if (!aiOn() && state.sort === "rank") state.sort = "d30";
+  Object.entries(SORTS).filter(([k]) => aiOn() || k !== "rank").forEach(([k, [t]]) => { const b = h("button", "", t); b.type = "button"; b.setAttribute("aria-pressed", state.sort === k ? "true" : "false"); b.addEventListener("click", () => { state.sort = k; renderUnits(); }); so.appendChild(b); });
   const f = SORTS[state.sort][1], list = [...UNITS].sort((a, b) => f(b) - f(a));
   const box = $("unitList"); box.textContent = "";
   list.forEach((u, i) => {
@@ -795,18 +942,19 @@ function renderDays() {
   [0, Math.floor(N / 2), N - 1].forEach(i => { const t = el("text", { x: i === N - 1 ? W : i * bw, y: H - 2, "text-anchor": i === N - 1 ? "end" : i === 0 ? "start" : "middle" }, s); t.textContent = md(D.days[i]); });
   const list = $("dayList"); list.textContent = "";
   [...D.days.keys()].reverse().forEach(i => {
-    const p = PASTIDX.get(D.days[i]), picks = p ? p[state.model] : [];
+    const p = PASTIDX.get(D.days[i]), picks = p && aiOn() ? p[state.model] : [];
     const hits = picks.filter(u => (U(u)?.diff[i] ?? -1e9) > HIT).length;
     const r = h("button", "row"); r.type = "button";
-    r.append(h("span", "num", `${md(D.days[i])}（${wdOf(D.days[i])}）`), h("span", "hint2" + (hits >= 2 ? " ai" : ""), picks.length ? `AI ${hits}/${picks.length}当たり` : "AI —"), h("span", "hint2", ""), h("span", "val" + (D.dayAvg[i] >= 500 ? " red" : ""), kfmt(D.dayAvg[i])));
+    r.append(h("span", "num", `${md(D.days[i])}（${wdOf(D.days[i])}）`), h("span", "hint2" + (hits >= 2 ? " ai" : ""), aiOn() ? (picks.length ? `AI ${hits}/${picks.length}当たり` : "AI —") : `+2k超え ${UNITS.filter(u => (U(u).diff[i] ?? -1e9) > HIT).length}台`), h("span", "hint2", ""), h("span", "val" + (D.dayAvg[i] >= 500 ? " red" : ""), kfmt(D.dayAvg[i])));
     r.addEventListener("click", () => { state.day = i; state.pastTab = "map"; renderPast(); window.scrollTo({ top: 0, behavior: "smooth" }); });
     list.appendChild(r);
   });
 }
 function renderPast() {
   document.querySelectorAll("#pastSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === state.pastTab ? "true" : "false"));
-  $("pastMap").hidden = state.pastTab !== "map"; $("pastUnits").hidden = state.pastTab !== "units"; $("pastDays").hidden = state.pastTab !== "days";
-  renderBatting();
+  $("pastMap").hidden = state.pastTab !== "map"; $("pastUnits").hidden = state.pastTab !== "units"; $("pastDays").hidden = state.pastTab !== "days"; $("pastAttrs").hidden = state.pastTab !== "attrs";
+  $("batting").hidden = !aiOn() || state.pastTab === "attrs"; if (!$("batting").hidden) renderBatting();
+  if (state.pastTab === "attrs") renderAttrMatrix();
   if (state.pastTab === "map") { renderDates(); renderPastMap(); renderPoster($("poster2"), D.days[state.day]); }
   if (state.pastTab === "units") renderUnits();
   if (state.pastTab === "days") renderDays();
@@ -818,7 +966,7 @@ function spark(u) {
   const sc = v => v >= 0 ? Math.min(v, mx) / mx * 60 : Math.max(v, -mn) / mn * 26;
   const s = el("svg", { class: "spark", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `${u}番の直近${n}日の差枚` });
   el("line", { x1: 0, x2: W, y1: zero, y2: zero, stroke: "var(--line)" }, s);
-  const step = W / n, pdays = new Set(PAST.filter(p => p[state.model].includes(u)).map(p => p.d));
+  const step = W / n, pdays = new Set(aiOn() ? PAST.filter(p => p[state.model].includes(u)).map(p => p.d) : []);
   for (let k = 0; k < n; k++) {
     const i = off + k, v = U(u).diff[i]; if (v == null) continue;
     const hh = Math.max(Math.abs(sc(v)), 1.5), x = k * step + step / 2 - 3;
@@ -834,9 +982,11 @@ function renderSheet() {
   if (!u) return;
   const head = h("div", "sheet-head"); head.append(h("span", "sheet-no", u), h("span", "sheet-where", where(u)));
   const x = U(u);
-  if (x.excluded) head.append(h("span", "tag out", "明日は狙わない" + (x.exReason ? `・${x.exReason}` : "")));
-  else head.append(h("span", "tag", `狙い度 ${x[rankKey()]}位`));
-  const rr = RECO().indexOf(u); if (rr >= 0) head.append(h("span", "tag", `AI Recommend ${rr + 1}位`));
+  if (aiOn()) {
+    if (x.excluded) head.append(h("span", "tag out", "明日は狙わない" + (x.exReason ? `・${x.exReason}` : "")));
+    else head.append(h("span", "tag", `狙い度 ${x[rankKey()]}位`));
+    const rr = RECO().indexOf(u); if (rr >= 0) head.append(h("span", "tag", `AI Recommend ${rr + 1}位`));
+  }
   const pIso = state.view === "past" ? D.days[state.day] : pickIso(), pOn = isPick(pIso, u);
   if (pOn) head.append(h("span", "tag pick", `手入力の狙い台${state.view === "past" ? `（${md(pIso)}）` : ""}${picksOn(pIso)[u] ? `・${picksOn(pIso)[u]}` : ""}`));
   const close = h("button", "", "×"); close.id = "sheetClose"; close.type = "button"; close.setAttribute("aria-label", "閉じる");
@@ -863,38 +1013,423 @@ function renderSheet() {
    ["勝率", win.length ? Math.round(wins / win.length * 100) + "%" : "—"], [`+${HIT.toLocaleString()}超`, `${win.filter(v => v > HIT).length}回`], x.table != null ? ["表の期待割", x.table.toFixed(1) + "%"] : ["5日合計", fmt(x.d5)]]
     .forEach(([l, v, r]) => { const d = h("div", "stat"); d.append(h("span", "label", l), h("b", r ? "red" : "", v)); st.appendChild(d); });
   sh.appendChild(st);
-  const tg = h("div", "tags"); reasons(u).forEach(t => tg.appendChild(h("span", "tag out", t))); sh.appendChild(tg);
-  sh.appendChild(h("p", "note", "緑の点はAI Recommendに入っていた日。"));
+  if (aiOn()) {
+    const tg = h("div", "tags"); reasons(u).forEach(t => tg.appendChild(h("span", "tag out", t))); sh.appendChild(tg);
+    sh.appendChild(h("p", "note", "緑の点はAI Recommendに入っていた日。"));
+  }
+  if (Q.conds.length) {  // 今の条件で探したときの A〜D の当てはまり
+    const v = qVals(u, N), tq = h("div", "tags");
+    Object.keys(v).forEach((k, j) => { const t = h("span", "tag" + (v[k] ? "" : " out"), `${k} ${v[k] ? "✓" : "✕"}`); if (v[k]) { t.style.background = LCOL[j]; t.style.color = "#fff"; } tq.appendChild(t); });
+    tq.appendChild(h("span", "label", `条件「${qName()}」`)); sh.appendChild(tq);
+  }
 }
 function openSheet(u) { state.sel = state.sel === u ? null : u; renderAll(); }
+
+/* ---------- AI Recommend の ON/OFF（全店共通・端末に保存） ---------- */
+const aiOn = () => store.get("kb-ai", "1") === "1";
+const jget = (k, d) => { try { const v = JSON.parse(store.get(k, "null")); return v == null ? d : v; } catch { return d; } };
+const clone = x => JSON.parse(JSON.stringify(x));
+
+/* ---------- 属性（1台1日ごとに付く印。店ごとに端末へ保存） ---------- */
+const METRICS = { g: ["G数", "G"], d: ["差枚", "枚"], rel: ["店平均との差枚", "枚"], bo: ["ボーナス回数", "回"] };
+const CMPS = { gt: "超え", ge: "以上", le: "以下", lt: "未満" };
+const DEF_ATTRS = [
+  { id: "g5k", name: "5000G超え", metric: "g", cmp: "gt", v: 5000, color: "#4f8fe0" },
+  { id: "g8k", name: "8000G超え", metric: "g", cmp: "gt", v: 8000, color: "#0b3d91" },
+  { id: "low", name: "1000G未満", metric: "g", cmp: "lt", v: 1000, color: "#9aa0ad" },
+  { id: "plus", name: "差枚プラス", metric: "d", cmp: "gt", v: 0, color: "#6fc684" },
+  { id: "p2k", name: "+2000超え", metric: "d", cmp: "gt", v: 2000, color: "#1e9b47" },
+  { id: "p3k", name: "+3000超え", metric: "d", cmp: "gt", v: 3000, color: "#0b5c29" },
+  { id: "minus", name: "差枚マイナス", metric: "d", cmp: "lt", v: 0, color: "#f0a36b" },
+  { id: "m2k", name: "−2000以下", metric: "d", cmp: "le", v: -2000, color: "#c2410c" },
+];
+const SWATCH = ["#4f8fe0", "#0b3d91", "#9aa0ad", "#6fc684", "#1e9b47", "#0b5c29", "#f0a36b", "#c2410c", "#8e44ad", "#d4a017"];
+const ATTR_KEY = "kb-attrs-" + HALL.id;
+let ATTRS = (() => { const a = jget(ATTR_KEY, null); return Array.isArray(a) && a.length ? a : clone(DEF_ATTRS); })();
+const saveAttrs = () => store.set(ATTR_KEY, JSON.stringify(ATTRS));
+const attrById = id => ATTRS.find(a => a.id === id);
+const hasBo = () => UNITS.some(u => (U(u).bo || []).some(v => v != null));
+function mval(u, i, m) {
+  const x = U(u), d = x.diff[i];
+  if (m === "d") return d ?? null;
+  if (m === "g") return x.g[i] ?? null;
+  if (m === "rel") return d == null ? null : d - (D.dayAvg[i] ?? 0);
+  if (m === "bo") return x.bo ? (x.bo[i] ?? null) : null;
+  return null;
+}
+const cmpOk = (x, c, v) => c === "gt" ? x > v : c === "ge" ? x >= v : c === "le" ? x <= v : x < v;
+const attrHit = (a, u, i) => { if (!a) return false; const x = mval(u, i, a.metric); return x != null && cmpOk(x, a.cmp, +a.v); };
+const numj = v => Number(v).toLocaleString("ja-JP");
+const ruleText = a => `${METRICS[a.metric][0]}が ${numj(a.v)}${METRICS[a.metric][1]} ${CMPS[a.cmp]}`;
+
+/* ---------- 条件で探す（A〜D の条件を AND・OR・XOR・NAND・式で組む。店ごとに端末へ保存） ---------- */
+const LET = "ABCD", LCOL = ["#0066cc", "#c2410c", "#1e9b47", "#8a5a00"];
+const COUNT_OPS = { ge1: "1回以上", ge2: "2回以上", ge3: "3回以上", all: "毎日", none: "1回もない" };
+const TEMPLATES = [
+  { name: "凹み×回ってる", mode: "and", conds: [{ type: "sum", n: 5, metric: "d", agg: "sum", cmp: "lt", v: 0 }, { type: "count", n: 5, attr: "g5k", op: "ge2" }] },
+  { name: "7000枚超えが過去10日にある", mode: "and", conds: [{ type: "exist", n: 10, metric: "d", cmp: "gt", v: 7000, ex: "yes" }] },
+  { name: "大勝ちの後に凹んだ台", mode: "and", conds: [{ type: "exist", n: 10, metric: "d", cmp: "gt", v: 5000, ex: "yes" }, { type: "sum", n: 3, metric: "d", agg: "sum", cmp: "lt", v: 0 }] },
+  { name: "連続マイナス", mode: "and", conds: [{ type: "streak", attr: "minus", k: 3 }] },
+  { name: "回ったか勝ったか片方（XOR）", mode: "xor", conds: [{ type: "count", n: 1, attr: "g8k", op: "ge1" }, { type: "count", n: 1, attr: "plus", op: "ge1" }] },
+  { name: "爆発続きを外す（NAND）", mode: "nand", conds: [{ type: "count", n: 5, attr: "p3k", op: "ge1" }, { type: "sum", n: 5, metric: "g", agg: "avg", cmp: "gt", v: 6000 }] },
+];
+const QMODES = [["and", "AND", "すべて満たす"], ["or", "OR", "どれか1つ以上"], ["xor", "XOR", "1つだけ満たす"], ["nand", "NAND", "すべては満たさない"], ["expr", "式で組む", "カッコ・NOTも使う"]];
+const Q_KEY = "kb-q-" + HALL.id, QS_KEY = "kb-qsaved-" + HALL.id, QSHOW_KEY = "kb-qshow-" + HALL.id;
+let Q = (() => { const q = jget(Q_KEY, null); return q && Array.isArray(q.conds) && q.conds.length ? q : Object.assign(clone(TEMPLATES[0]), { expr: ["A", "AND", "B"] }); })();
+let QSAVED = jget(QS_KEY, []); if (!Array.isArray(QSAVED)) QSAVED = [];
+const saveQ = () => store.set(Q_KEY, JSON.stringify(Q));
+function evalCond(u, e, c) {  // e: 判定する日の添字。その日より前のデータだけを使う（e = N なら明日）
+  if (c.type === "count") {
+    const a = attrById(c.attr); if (!a) return false;
+    let k = 0, m = 0; for (let i = Math.max(0, e - c.n); i < e; i++) { m++; if (attrHit(a, u, i)) k++; }
+    return c.op === "ge1" ? k >= 1 : c.op === "ge2" ? k >= 2 : c.op === "ge3" ? k >= 3 : c.op === "all" ? (m > 0 && k === m) : k === 0;
+  }
+  if (c.type === "exist") {
+    let f = false; for (let i = Math.max(0, e - c.n); i < e; i++) { const x = mval(u, i, c.metric); if (x != null && cmpOk(x, c.cmp, +c.v)) { f = true; break; } }
+    return c.ex === "no" ? !f : f;
+  }
+  if (c.type === "sum") {
+    let s = 0, m = 0; for (let i = Math.max(0, e - c.n); i < e; i++) { const v = mval(u, i, c.metric); if (v != null) { s += v; m++; } }
+    if (!m) return false; return cmpOk(c.agg === "avg" ? s / m : s, c.cmp, +c.v);
+  }
+  if (c.type === "streak") { const a = attrById(c.attr); if (!a) return false; let k = 0; for (let i = e - 1; i >= 0 && attrHit(a, u, i); i--) k++; return k >= c.k; }
+  return false;
+}
+const BIN = { AND: (a, b) => a && b, OR: (a, b) => a || b, XOR: (a, b) => a !== b, NAND: (a, b) => !(a && b) };
+function evalExpr(t, vals) {  // 左から順に計算。カッコが先。NOT は直後の1つだけ
+  let p = 0;
+  const prim = () => {
+    const x = t[p++];
+    if (x === "NOT") return !prim();
+    if (x === "(") { const v = seq(); if (t[p++] !== ")") throw new Error("カッコが閉じていません"); return v; }
+    if (x in vals) return vals[x];
+    throw new Error(x == null ? "式が途中で終わっています" : `「${x}」の位置を見直してください`);
+  };
+  const seq = () => { let v = prim(); while (t[p] in BIN) { const op = t[p++]; v = BIN[op](v, prim()); } return v; };
+  if (!t.length) throw new Error("式が空です");
+  const v = seq(); if (p < t.length) throw new Error(`「${t[p]}」の位置を見直してください`); return v;
+}
+function qVals(u, e) { const v = {}; Q.conds.forEach((c, j) => { v[LET[j]] = evalCond(u, e, c); }); return v; }
+function qCombine(vals) {
+  const v = Object.values(vals);
+  if (Q.mode === "and") return v.every(Boolean);
+  if (Q.mode === "or") return v.some(Boolean);
+  if (Q.mode === "xor") return v.filter(Boolean).length === 1;
+  if (Q.mode === "nand") return !v.every(Boolean);
+  return evalExpr(Q.expr || [], vals);
+}
+function qHits() { const set = new Set(); let err = ""; UNITS.forEach(u => { try { if (qCombine(qVals(u, N))) set.add(u); } catch (e) { err = e.message; } }); return { set, err }; }
+function condText(c) {
+  const an = id => { const a = attrById(id); return a ? a.name : "（消した属性）"; };
+  if (c.type === "count") return `直近${c.n}日で「${an(c.attr)}」が${COUNT_OPS[c.op]}`;
+  if (c.type === "exist") return `過去${c.n}日の間に${METRICS[c.metric][0]}が${numj(c.v)}${METRICS[c.metric][1]}${CMPS[c.cmp]}の日が${c.ex === "no" ? "ない" : "ある"}`;
+  if (c.type === "sum") return `直近${c.n}日の${METRICS[c.metric][0]}${c.agg === "avg" ? "平均" : "合計"}が${numj(c.v)}${METRICS[c.metric][1]}${CMPS[c.cmp]}`;
+  return `「${an(c.attr)}」が直近から${c.k}日以上連続`;
+}
+function qBacktest() {
+  const from = Math.min(14, Math.max(1, N - 5));
+  let n = 0, sd = 0, hit = 0, an = 0, asd = 0, ah = 0, dw = 0;
+  for (let t = from; t < N; t++) {
+    let any = false;
+    for (const u of UNITS) {
+      const out = U(u).diff[t]; if (out == null) continue;
+      an++; asd += out; if (out > HIT) ah++;
+      let ok = false; try { ok = qCombine(qVals(u, t)); } catch { return null; }
+      if (ok) { n++; sd += out; if (out > HIT) hit++; any = true; }
+    }
+    if (any) dw++;
+  }
+  return { from, days: N - from, n, dw, avg: n ? sd / n : 0, aavg: an ? asd / an : 0, rate: n ? hit / n : 0, arate: an ? ah / an : 0 };
+}
+const qShow = () => store.get(QSHOW_KEY, "0") === "1";
+const qName = () => Q.name || "いまの条件";
+function selectEl(opts, val, onChange, label) {  // opts: [[value, text, disabled?]]
+  const s = h("select", "qsel"); s.setAttribute("aria-label", label);
+  opts.forEach(([v, t, dis]) => { const o = h("option", "", t); o.value = v; if (dis) o.disabled = true; s.appendChild(o); });
+  s.value = val; s.addEventListener("change", () => onChange(s.value)); return s;
+}
+function stepper(text, dec, inc, label) {
+  const w = h("span", "step"), a = h("button", "", "−"), b = h("button", "", "+"); a.type = b.type = "button";
+  a.setAttribute("aria-label", label + "を減らす"); b.setAttribute("aria-label", label + "を増やす");
+  a.addEventListener("click", dec); b.addEventListener("click", inc);
+  w.append(a, h("b", "", text), b); return w;
+}
+function qChange(fn) { fn(); delete Q.name; saveQ(); renderSearch(); }
+function attrOpts() { return ATTRS.map(a => [a.id, a.name]); }
+function metricOpts() { return [["d", "差枚"], ["g", "G数"], ["rel", "店平均との差枚"], ["bo", "ボーナス回数", !hasBo()]]; }
+function renderSearch() {
+  if (!D) return;
+  // ひな形・保存した条件
+  const pr = $("qPresets"); pr.textContent = "";
+  pr.append(h("h2", "block-title", "条件で探す"));
+  if (QSAVED.length) {
+    pr.append(h("span", "label", "保存した条件"));
+    const w = h("div", "wrapchips");
+    QSAVED.forEach((q, i) => {
+      const g = h("span", "qsaved"), b = h("button", "chipb" + (Q.name === q.name ? " on" : ""), q.name); b.type = "button";
+      b.addEventListener("click", () => { Q = clone(q); saveQ(); renderSearch(); });
+      const x = h("button", "chipb del", "×"); x.type = "button"; x.setAttribute("aria-label", `「${q.name}」を消す`);
+      x.addEventListener("click", () => { QSAVED.splice(i, 1); store.set(QS_KEY, JSON.stringify(QSAVED)); renderSearch(); });
+      g.append(b, x); w.appendChild(g);
+    });
+    pr.appendChild(w);
+  }
+  pr.append(h("span", "label", "ひな形"));
+  const tw = h("div", "hscroll");
+  TEMPLATES.forEach(t => { const b = h("button", "chipb" + (Q.name === t.name ? " on" : ""), t.name); b.type = "button"; b.addEventListener("click", () => { Q = Object.assign(clone(t), { expr: ["A", "AND", "B"] }); saveQ(); renderSearch(); }); tw.appendChild(b); });
+  pr.appendChild(tw);
+  // 条件 A〜D
+  const box = $("qConds"); box.textContent = "";
+  Q.conds.forEach((c, i) => {
+    const card = h("div", "qc"), hd = h("div", "qc-head");
+    const bd = h("span", "qbadge", LET[i]); bd.style.background = LCOL[i];
+    const alone = UNITS.filter(u => evalCond(u, N, c)).length;
+    hd.append(bd, h("span", "t", condText(c)), h("span", "n", `単独 ${alone}台`));
+    if (Q.conds.length > 1) { const x = h("button", "qx"); x.type = "button"; x.setAttribute("aria-label", `条件${LET[i]}を消す`); x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; x.addEventListener("click", () => qChange(() => { Q.conds.splice(i, 1); Q.expr = []; })); hd.appendChild(x); }
+    card.appendChild(hd);
+    const ty = h("div", "qtype");
+    [["count", "属性の回数"], ["exist", "その日がある・ない"], ["sum", "合計・平均"], ["streak", "連続"]].forEach(([t, l]) => {
+      const b = h("button", "chipb", l); b.type = "button"; b.setAttribute("aria-pressed", c.type === t ? "true" : "false");
+      b.addEventListener("click", () => qChange(() => {
+        const n = c.n || 3;
+        Q.conds[i] = t === "count" ? { type: t, n, attr: attrById(c.attr) ? c.attr : ATTRS[0].id, op: "ge1" }
+          : t === "exist" ? { type: t, n: Math.max(n, 5), metric: "d", cmp: "gt", v: 7000, ex: "yes" }
+          : t === "sum" ? { type: t, n, metric: "d", agg: "sum", cmp: "lt", v: 0 }
+          : { type: t, attr: attrById(c.attr) ? c.attr : (attrById("minus") ? "minus" : ATTRS[0].id), k: 2 };
+      }));
+      ty.appendChild(b);
+    });
+    card.appendChild(ty);
+    const ln = h("div", "qline"), set = p => qChange(() => Object.assign(Q.conds[i], p));
+    const nStep = () => stepper(`${c.n}日`, () => set({ n: Math.max(1, c.n - 1) }), () => set({ n: Math.min(60, c.n + 1) }), "日数");
+    const vStep = big => stepper(numj(c.v), () => set({ v: +c.v - big }), () => set({ v: +c.v + big }), "値");
+    const bigOf = m => m === "bo" ? 5 : (c.type === "exist" ? 1000 : 500);
+    const defV = m => c.type === "exist" ? (m === "g" ? 8000 : m === "rel" ? 3000 : m === "bo" ? 30 : 7000) : (m === "g" ? 5000 : m === "bo" ? 15 : 0);
+    if (c.type === "count") ln.append("直近", nStep(), "で", selectEl(attrOpts(), c.attr, v => set({ attr: v }), "属性"), "が", selectEl(Object.entries(COUNT_OPS), c.op, v => set({ op: v }), "回数"));
+    if (c.type === "exist") ln.append("過去", nStep(), "の間に", selectEl(metricOpts(), c.metric, v => set({ metric: v, v: defV(v) }), "指標"), "が", vStep(bigOf(c.metric)), selectEl(Object.entries(CMPS), c.cmp, v => set({ cmp: v }), "比べ方"), "の日が", selectEl([["yes", "ある"], ["no", "ない"]], c.ex, v => set({ ex: v }), "ある・ない"));
+    if (c.type === "sum") ln.append("直近", nStep(), "の", selectEl(metricOpts(), c.metric, v => set({ metric: v, v: defV(v) }), "指標"), selectEl([["sum", "合計"], ["avg", "平均"]], c.agg, v => set({ agg: v }), "集計"), "が", vStep(bigOf(c.metric)), selectEl(Object.entries(CMPS), c.cmp, v => set({ cmp: v }), "比べ方"));
+    if (c.type === "streak") ln.append(selectEl(attrOpts(), c.attr, v => set({ attr: v }), "属性"), "が直近から", stepper(`${c.k}日`, () => set({ k: Math.max(1, c.k - 1) }), () => set({ k: Math.min(30, c.k + 1) }), "日数"), "以上連続");
+    card.appendChild(ln);
+    if (c.type === "exist") {
+      const qk = h("div", "wrapchips"), vs = c.metric === "g" ? [8000, 9000, 10000] : c.metric === "bo" ? [20, 30, 40] : [5000, 7000, 10000];
+      vs.forEach(v => { const b = h("button", "chipb", `${numj(v)}${METRICS[c.metric][1]}超え`); b.type = "button"; b.addEventListener("click", () => set({ v, cmp: "gt" })); qk.appendChild(b); });
+      card.appendChild(qk);
+    }
+    if (c.type === "count" || c.type === "streak") {
+      const l = h("button", "chipb", "属性を作る・編集 ›"); l.type = "button"; l.style.justifySelf = "start"; l.addEventListener("click", () => openAttr()); card.appendChild(l);
+    }
+    box.appendChild(card);
+  });
+  if (Q.conds.length < 4) { const a = h("button", "qadd", `＋ 条件を追加（${LET[Q.conds.length]}）`); a.type = "button"; a.addEventListener("click", () => qChange(() => Q.conds.push({ type: "exist", n: 10, metric: "d", cmp: "gt", v: 7000, ex: "yes" }))); box.appendChild(a); }
+  // 組み合わせ方
+  const mb = $("qMode"); mb.textContent = "";
+  mb.append(h("span", "label", "条件の組み合わせ方"));
+  const ms = h("div", "qmodes"), letters = LET.slice(0, Q.conds.length).split("");
+  QMODES.forEach(([id, l, sub]) => {
+    const b = h("button", id === "expr" ? "wide" : ""); b.type = "button"; b.setAttribute("aria-pressed", Q.mode === id ? "true" : "false");
+    b.append(l, h("small", "", sub));
+    b.addEventListener("click", () => qChange(() => { Q.mode = id; if (id === "expr" && !(Q.expr || []).length) Q.expr = letters.reduce((a, x, j) => j ? a.concat(["AND", x]) : [x], []); }));
+    ms.appendChild(b);
+  });
+  mb.appendChild(ms);
+  if (Q.mode === "expr") {
+    Q.expr = Q.expr || [];
+    mb.append(h("div", "qexpr", Q.expr.join(" ") || "下のボタンで式を組み立てます"));
+    const ks = h("div", "qkeys");
+    const key = (l, fn, aria, bg) => { const b = h("button", "", l); b.type = "button"; b.setAttribute("aria-label", aria || l); if (bg) { b.style.background = bg; b.style.color = "#fff"; } b.addEventListener("click", () => qChange(fn)); return b; };
+    letters.forEach((x, j) => ks.appendChild(key(x, () => Q.expr.push(x), x, LCOL[j])));
+    ["AND", "OR", "XOR", "NAND", "NOT", "(", ")"].forEach(x => ks.appendChild(key(x, () => Q.expr.push(x))));
+    ks.appendChild(key("⌫", () => Q.expr.pop(), "1つ消す"));
+    const clr = key("クリア", () => { Q.expr = []; }, "式を消す"); clr.style.gridColumn = "span 2"; ks.appendChild(clr);
+    mb.append(ks, h("p", "note", "左から順に計算します。先に計算したいところはカッコで囲んでください。NOT は直後の1つだけを反対にします。"));
+  }
+  const L2 = letters.join("・");
+  const head = Q.mode === "and" ? `${L2} をすべて満たす台` : Q.mode === "or" ? `${L2} のどれかを満たす台` : Q.mode === "xor" ? `${L2} のうち1つだけ満たす台` : Q.mode === "nand" ? `${L2} を全部は満たさない台` : `式 ${(Q.expr || []).join(" ") || "（未入力）"} を満たす台`;
+  const sm = h("div", "qsum"); sm.append(h("b", "", head), Q.conds.map((c, j) => `${LET[j]}: ${condText(c)}`).join("\n")); mb.appendChild(sm);
+  // 明日の結果
+  const { set: hs, err } = qHits(), t = pickDay();
+  const rb = $("qResult"); rb.textContent = "";
+  const hd = h("div", "qhead"); hd.append(h("h2", "block-title", `${t.getMonth() + 1}/${t.getDate()}（${WD[t.getDay()]}）に当てはまる台`), h("span", "big", err ? "—" : `${hs.size}台`));
+  rb.appendChild(hd);
+  if (err) rb.appendChild(h("p", "qerr", "式を見直してください: " + err));
+  const mc = h("div", "map-card"), sv = el("svg", { id: "mapS", class: "kmap", role: "img", "aria-label": "当てはまる台の島図" }); mc.appendChild(sv); rb.appendChild(mc);
+  drawMap(sv, { fill: u => tierDiff(prev(u)), val: u => kfmt(prev(u)), hit: u => hs.has(u), pick: u => isPick(pickIso(), u) });
+  rb.appendChild(h("p", "note", `紫の枠が当てはまる台。色と右の数字は前日（${md(D.asof)}）の差枚。台を押すと成績が出ます。`));
+  if (hs.size) {
+    const rows = h("div", "rows qrows");
+    [...hs].sort((a, b) => Number(a) - Number(b)).forEach(u => {
+      const v = qVals(u, N), r = h("button", "row"); r.type = "button";
+      const mid = h("div"); letters.forEach((x, j) => { const s = h("span", v[x] ? "ok" : "ng", `${x} ${v[x] ? "✓" : "✕"}`); if (v[x]) s.style.background = LCOL[j]; mid.appendChild(s); });
+      const d3 = sum(U(u).diff.slice(-3));
+      r.append(h("span", "num", u), mid, h("span", "side", `前日 ${fmt(prev(u))}\n3日 ${fmt(d3)}`));
+      r.addEventListener("click", () => openSheet(u)); rows.appendChild(r);
+    });
+    rb.appendChild(rows);
+  }
+  // 過去の成績
+  const bk = $("qBack"); bk.textContent = "";
+  bk.append(h("h2", "block-title", "この条件の過去の成績"));
+  const bt = err ? null : qBacktest();
+  if (bt) {
+    bk.append(h("span", "label", `${md(D.days[bt.from])}〜${md(D.asof)}の${bt.days}日。毎日この条件で選んでいたら（その日より前のデータだけで判定）`));
+    const g = h("div", "qbt");
+    const cell = (l, v, good, sub) => { const d = h("div"); d.append(h("span", "", l), h("b", good ? "good" : "", v), h("span", "", sub)); g.appendChild(d); };
+    cell("当日の平均差枚", bt.n ? fmt(bt.avg) : "—", bt.n && bt.avg > bt.aavg, `全台 ${fmt(bt.aavg)}`);
+    cell(`+${HIT.toLocaleString()}枚超えの率`, bt.n ? (bt.rate * 100).toFixed(1) + "%" : "—", bt.n && bt.rate > bt.arate, `全台 ${(bt.arate * 100).toFixed(1)}%`);
+    bk.append(g, h("p", "note", bt.n ? `当てはまったのは延べ${bt.n}台（${bt.days}日中${bt.dw}日）。全台平均より 1台あたり ${fmt(bt.avg - bt.aavg)}枚。` : "この期間に当てはまる台はありませんでした。"));
+  } else bk.append(h("p", "note", "式が完成すると、過去の成績を出します。"));
+  // 保存・明日の島図に表示
+  const nm = h("input"); nm.type = "text"; nm.maxLength = 30; nm.placeholder = "名前（例: 凹み×回ってる）"; nm.value = Q.name || ""; nm.setAttribute("aria-label", "条件の名前");
+  nm.className = "qsel"; nm.style.width = "100%"; nm.style.fontSize = "16px"; nm.style.boxSizing = "border-box";
+  const bs = h("div", "qbtns"), sb = h("button", "fill", "この条件を保存"), sh = h("button", "", qShow() ? "明日の島図に表示中（押すと消す）" : "明日の島図に表示");
+  sb.type = sh.type = "button";
+  sb.addEventListener("click", () => {
+    const name = nm.value.trim() || `条件${QSAVED.length + 1}`;
+    Q.name = name; const k = QSAVED.findIndex(x => x.name === name), copy = clone(Q);
+    if (k >= 0) QSAVED[k] = copy; else QSAVED.push(copy);
+    store.set(QS_KEY, JSON.stringify(QSAVED)); saveQ(); renderSearch();
+  });
+  sh.addEventListener("click", () => { store.set(QSHOW_KEY, qShow() ? "0" : "1"); renderSearch(); });
+  bs.append(sb, sh); bk.append(nm, bs);
+}
+
+/* ---------- 過去データ › 属性（台×日の表と、その日の島図） ---------- */
+function renderAttrMatrix() {
+  const A = attrById(state.am) || ATTRS[0]; state.am = A.id;
+  const S = Math.min(14, N), start = N - S, day = state.amDay == null || state.amDay < start ? N - 1 : state.amDay;
+  const ch = $("amChips"); ch.textContent = "";
+  const hd = h("div", "qhead"); hd.append(h("span", "label", "色を付ける属性"));
+  const ed = h("button", "chipb", "属性を編集 ›"); ed.type = "button"; ed.style.marginLeft = "auto"; ed.addEventListener("click", () => openAttr()); hd.appendChild(ed);
+  const w = h("div", "wrapchips");
+  ATTRS.forEach(a => { const b = h("button", "chipb"); b.type = "button"; b.setAttribute("aria-pressed", a.id === A.id ? "true" : "false"); const d = h("span", "dot"); d.style.background = a.color; b.append(d, a.name); b.addEventListener("click", () => { state.am = a.id; renderAttrMatrix(); }); w.appendChild(b); });
+  ch.append(hd, w);
+  const tb = $("amTable"); tb.textContent = "";
+  tb.append(h("h2", "block-title", `直近${S}日 ×「${A.name}」`), h("span", "label", "日付を押すと、その日の島図に切り替わります"));
+  const cols = `40px repeat(${S}, minmax(0, 1fr)) 34px`, mk = () => { const g = h("div", "amx"); g.style.gridTemplateColumns = cols; return g; };
+  const top = mk(); top.appendChild(h("span"));
+  for (let i = start; i < N; i++) {
+    const dt = new Date(D.days[i] + "T00:00:00"), b = h("button", "h" + (dt.getDay() % 6 === 0 ? " we" : "")); b.type = "button";
+    b.append(h("span", "", dt.getDate()), h("span", "", WD[dt.getDay()])); b.setAttribute("aria-pressed", i === day ? "true" : "false"); b.setAttribute("aria-label", `${md(D.days[i])}の島図`);
+    b.addEventListener("click", () => { state.amDay = i; renderAttrMatrix(); }); top.appendChild(b);
+  }
+  top.appendChild(h("span", "cnt", "回数")); tb.appendChild(top);
+  [...UNITS].sort((a, b) => Number(a) - Number(b)).forEach(u => {
+    const r = mk(); r.appendChild(h("span", "u", u)); let k = 0;
+    for (let i = start; i < N; i++) { const on = attrHit(A, u, i); if (on) k++; const c = h("span", "c"); if (on) c.style.background = A.color; if (i === day) c.style.boxShadow = "0 0 0 1.5px var(--primary)"; c.title = `${u} ${md(D.days[i])} ${fmt(U(u).diff[i])} / ${U(u).g[i] ?? "—"}G`; r.appendChild(c); }
+    r.appendChild(h("span", "cnt", `${k}回`)); tb.appendChild(r);
+  });
+  const ft = mk(); ft.appendChild(h("span", "", "台数")); for (let i = start; i < N; i++) ft.appendChild(h("span", "ft", UNITS.filter(u => attrHit(A, u, i)).length)); ft.appendChild(h("span")); tb.appendChild(ft);
+  const st = $("amStats"); st.textContent = "";
+  [[`${md(D.days[day])}（${wdOf(D.days[day])}）`, fmt(D.dayAvg[day]), "全台平均"], [A.name, `${UNITS.filter(u => attrHit(A, u, day)).length}台`, "その日に付いた台"], ["この属性", `${Math.round(UNITS.reduce((s, u) => s + D.days.filter((x, i) => attrHit(A, u, i)).length, 0) / Math.max(1, UNITS.reduce((s, u) => s + U(u).diff.filter(v => v != null).length, 0)) * 100)}%`, `${N}日で付いた割合`]]
+    .forEach(([l, v, s]) => { const d = h("div", "stat"); d.append(h("span", "label", l), h("b", "", v), h("small", "", s)); st.appendChild(d); });
+  drawMap($("map3"), { fill: u => tierDiff(U(u).diff[day]), val: u => kfmt(U(u).diff[day]), aon: u => attrHit(A, u, day), dots: u => ATTRS.filter(a => attrHit(a, u, day)).map(a => a.color) });
+  const lg = $("legend3"); lg.textContent = "";
+  ATTRS.forEach(a => { const li = h("li"), i = h("i"); i.style.background = a.color; i.style.borderRadius = "999px"; li.append(i, a.name); lg.appendChild(li); });
+  const li = h("li"); li.append(`青い枠は「${A.name}」が付いた台。点はその日に付いた属性すべて。`); lg.appendChild(li);
+}
+
+/* ---------- 属性の編集 ---------- */
+function openAttr() { state.attrBack = state.view; state.attrSel = ATTRS.findIndex(a => a.id === state.am); if (state.attrSel < 0) state.attrSel = 0; state.attrEd = clone(ATTRS[state.attrSel]); setView("attr"); }
+const quant = (arr, p) => { const s = arr.slice().sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(s.length * p))]; };
+function renderAttrEditor() {
+  const ed = state.attrEd || clone(ATTRS[0]); state.attrEd = ed;
+  const list = $("attrList"); list.textContent = "";
+  const cntOf = a => { let n = 0, k = 0; UNITS.forEach(u => { for (let i = 0; i < N; i++) { if (U(u).diff[i] == null) continue; n++; if (attrHit(a, u, i)) k++; } }); return { n, k }; };
+  ATTRS.forEach((a, i) => {
+    const r = h("button", "row"); r.type = "button"; r.setAttribute("aria-current", i === state.attrSel ? "true" : "false");
+    const d = h("span", "adot-i"); d.style.background = a.color; d.style.width = d.style.height = "14px";
+    const mid = h("div"); mid.append(h("div", "num", a.name), h("div", "rule", ruleText(a)));
+    const c = cntOf(a); r.append(d, mid, h("span", "label", `${Math.round(c.k / Math.max(1, c.n) * 100)}%`));
+    r.addEventListener("click", () => { state.attrSel = i; state.attrEd = clone(a); renderAttrEditor(); });
+    list.appendChild(r);
+  });
+  const box = $("attrEd"); box.textContent = "";
+  const hd = h("div", "qhead"); hd.append(h("h2", "block-title", state.attrSel < 0 ? "新しい属性" : `「${ATTRS[state.attrSel].name}」を編集`));
+  const nw = h("button", "chipb", "＋ 新しく作る"); nw.type = "button"; nw.style.marginLeft = "auto";
+  nw.addEventListener("click", () => { state.attrSel = -1; state.attrEd = { name: "", metric: "g", cmp: "gt", v: 6000, color: "#8e44ad" }; renderAttrEditor(); });
+  hd.appendChild(nw); box.appendChild(hd);
+  const upd = p => { Object.assign(ed, p); renderAttrEditor(); };
+  const nl = h("label", "", "名前"), ni = h("input"); ni.type = "text"; ni.maxLength = 20; ni.value = ed.name; ni.placeholder = "例: 6000G超え"; ni.addEventListener("change", () => { ed.name = ni.value.trim(); }); nl.appendChild(ni);
+  const two = h("div", "two");
+  const ml = h("label", "", "何を見る"), ms = h("select"); metricOpts().forEach(([v, t, dis]) => { const o = h("option", "", t + (dis ? "（この店はデータなし）" : "")); o.value = v; o.disabled = !!dis; ms.appendChild(o); }); ms.value = ed.metric;
+  ms.addEventListener("change", () => upd({ metric: ms.value, v: ms.value === "g" ? 5000 : ms.value === "bo" ? 20 : 0 })); ml.appendChild(ms);
+  const cl = h("label", "", "比べ方"), cs = h("select"); [["gt", "より多い（超え）"], ["ge", "以上"], ["le", "以下"], ["lt", "より少ない（未満）"]].forEach(([v, t]) => { const o = h("option", "", t); o.value = v; cs.appendChild(o); }); cs.value = ed.cmp;
+  cs.addEventListener("change", () => upd({ cmp: cs.value })); cl.appendChild(cs);
+  two.append(ml, cl);
+  const vl = h("label", "", "値"), vr = h("div", "vrow"), big = ed.metric === "bo" ? 5 : 500;
+  const vi = h("input"); vi.type = "number"; vi.inputMode = "numeric"; vi.value = ed.v; vi.setAttribute("aria-label", "値"); vi.addEventListener("change", () => upd({ v: Number(vi.value) || 0 }));
+  vr.append(stepper(" ", () => upd({ v: +ed.v - big }), () => upd({ v: +ed.v + big }), "値"), vi, h("span", "label", METRICS[ed.metric][1])); vl.appendChild(vr);
+  vr.firstChild.querySelector("b").remove();
+  box.append(nl, two, vl);
+  // この店の分布からの目安
+  const all = []; UNITS.forEach(u => { for (let i = 0; i < N; i++) { const x = mval(u, i, ed.metric); if (x != null) all.push(x); } });
+  if (all.length) {
+    const r = ed.metric === "bo" ? (x => Math.round(x)) : (x => Math.round(x / 100) * 100), U2 = METRICS[ed.metric][1];
+    const hs = (ed.metric === "g" || ed.metric === "bo") ? [["中央値", .5, "gt"], ["上位25%", .75, "gt"], ["上位10%", .9, "gt"], ["下位10%", .1, "lt"]] : [["上位10%", .9, "gt"], ["上位25%", .75, "gt"], ["下位25%", .25, "lt"], ["下位10%", .1, "lt"]];
+    const w = h("div", "wrapchips");
+    hs.forEach(([l, p, c]) => { const v = r(quant(all, p)), b = h("button", "chipb", `${l} ${numj(v)}${U2}`); b.type = "button"; b.addEventListener("click", () => upd({ v, cmp: c })); w.appendChild(b); });
+    const g = h("label", "", `この店のデータからの目安（${N}日分）`); g.appendChild(w); box.appendChild(g);
+  }
+  const sl = h("label", "", "色"), sw = h("div", "sw");
+  SWATCH.forEach(c => { const b = h("button"); b.type = "button"; b.style.background = c; b.setAttribute("aria-label", "色 " + c); b.setAttribute("aria-pressed", ed.color === c ? "true" : "false"); b.addEventListener("click", () => upd({ color: c })); sw.appendChild(b); });
+  sl.appendChild(sw); box.appendChild(sl);
+  const pv = h("div", "apv"), c = cntOf(ed);
+  pv.append(h("b", "", ruleText(ed)), h("span", "", `${N}日で ${c.k}回（全${c.n}台日の${Math.round(c.k / Math.max(1, c.n) * 100)}%）、1日あたり平均 ${(c.k / N).toFixed(1)}台に付きます。`));
+  const bars = h("div", "bars"), S = Math.min(14, N);
+  for (let i = N - S; i < N; i++) { const k = UNITS.filter(u => attrHit(ed, u, i)).length, s = h("span"); s.style.background = ed.color; s.style.height = Math.max(2, Math.round(k / UNITS.length * 56)) + "px"; s.title = `${md(D.days[i])} ${k}台`; bars.appendChild(s); }
+  pv.append(bars, h("span", "label", `棒は直近${S}日の「その日に付いた台数」。`)); box.appendChild(pv);
+  const br = h("div", "btnrow"), sv = h("button", "", state.attrSel < 0 ? "この属性を追加" : "変更を保存"); sv.type = "button";
+  sv.addEventListener("click", () => {
+    ed.name = (ni.value || "").trim() || ruleText(ed);
+    if (state.attrSel < 0) { ed.id = "u" + Date.now().toString(36); ATTRS.push(clone(ed)); state.attrSel = ATTRS.length - 1; }
+    else ATTRS[state.attrSel] = Object.assign(clone(ed), { id: ATTRS[state.attrSel].id });
+    saveAttrs(); state.am = ATTRS[state.attrSel].id; renderAttrEditor();
+  });
+  br.appendChild(sv);
+  if (state.attrSel >= 0 && ATTRS.length > 1) {
+    const dl = h("button", "danger", "消す"); dl.type = "button";
+    dl.addEventListener("click", () => { ATTRS.splice(state.attrSel, 1); saveAttrs(); state.attrSel = 0; state.attrEd = clone(ATTRS[0]); renderAttrEditor(); });
+    br.appendChild(dl);
+  }
+  box.appendChild(br);
+  box.appendChild(h("p", "note", "属性はこの店だけのもので、この端末に保存します。消した属性を使っている条件は「当てはまらない」扱いになります。"));
+}
 
 /* ---------- 画面切り替え ---------- */
 function setView(v, push = true) {
   state.view = v; state.sel = null;
-  ["next", "past", "about"].forEach(k => $("v-" + k).hidden = k !== v);
+  ["next", "search", "past", "about", "attr"].forEach(k => $("v-" + k).hidden = k !== v);
   $("pastSeg").hidden = v !== "past";
-  document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-current", b.dataset.v === v ? "page" : "false"));
+  document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-current", b.dataset.v === (v === "attr" ? state.attrBack || "past" : v) ? "page" : "false"));
   if (push) history.replaceState(null, "", "#" + v);
   renderAll(); window.scrollTo({ top: 0 });
 }
 function renderAll() {
   if (!D) return;
   renderModelSeg();
-  if (state.view === "next") { renderReco(); renderMyPicks(); renderCtx(); renderPoster($("poster"), isoOf(nextDate())); renderNextMap(); }
+  const ai = aiOn();
+  $("aiSw").setAttribute("aria-checked", ai ? "true" : "false");
+  ["modelSeg", "reco", "recoWhy", "others"].forEach(id => $(id).hidden = !ai);
+  if (state.view === "next") { if (ai) renderReco(); renderMyPicks(); renderCtx(); renderPoster($("poster"), isoOf(nextDate())); renderNextMap(); }
+  if (state.view === "search") renderSearch();
+  if (state.view === "attr") renderAttrEditor();
   if (state.view === "past") renderPast();
   renderSheet();
 }
 // アプリ(カバネリ カウントツール)の戻る操作: #sheet.open のとき #scrim をクリックしてシートを閉じる
 $("scrim").addEventListener("click", () => { state.sel = null; renderAll(); });
-// 最後に見た店を覚え、トップ(麻生ハッピー)を開いたときに前回の店へ移る
+// 最後に見た店を覚える（入口の「店を選ぶ」でいちばん上に出す）
 $("hallSel").addEventListener("change", e => { const o = e.target.selectedOptions[0]; store.set("kb-hall", o.dataset.id); location.href = o.value + (location.hash || ""); });
 store.set("kb-hall", HALL.id);
 document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => setView(b.dataset.v)));
+$("aiSw").addEventListener("click", () => { store.set("kb-ai", aiOn() ? "0" : "1"); renderAll(); });
+$("attrBack").addEventListener("click", () => { state.am = (ATTRS[state.attrSel] || ATTRS[0]).id; setView(state.attrBack || "past"); });
 document.querySelectorAll("#modelSeg button").forEach(b => b.addEventListener("click", () => { state.model = b.dataset.m; store.set("kb-model", state.model); renderAll(); }));
 document.querySelectorAll("#pastSeg button").forEach(b => b.addEventListener("click", () => { state.pastTab = b.dataset.p; renderPast(); }));
-window.addEventListener("hashchange", () => { const v = location.hash.slice(1); if (["next", "past", "about"].includes(v) && v !== state.view) setView(v, false); });
+const VIEWS = ["next", "search", "past", "about"];
+window.addEventListener("hashchange", () => { const v = location.hash.slice(1); if (VIEWS.includes(v) && v !== state.view) setView(v, false); });
 const v0 = (location.hash || "#next").slice(1);
-setView(["next", "past", "about"].includes(v0) ? v0 : "next", false);
+setView(VIEWS.includes(v0) ? v0 : "next", false);
 // データの読み込み。通信できたら端末にも保存し、できないときは最後に保存したものを出す
 const SAVE_KEY = "kb-data-" + HALL.id;
 function start(d, savedAt) {

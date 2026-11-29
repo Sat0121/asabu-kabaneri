@@ -72,6 +72,8 @@ kind = pd.Series(["祝日" if d in jp else ("土日" if d.dayofweek >= 5 else "�
 HSTAT = {k: {"mean": round(float(dayavg[kind == k].mean())), "median": round(float(dayavg[kind == k].median())), "n": int((kind == k).sum())} for k in ("祝日", "土日", "平日")}
 days = sorted(cur.date.unique())
 piv = lambda k: cur.pivot(index="date", columns="machine", values=k).reindex(days)
+BO = piv("bb").fillna(0) + piv("rb").fillna(0)  # ボーナス回数(BB+RB)。両方空の日は空
+BO = BO.where(piv("bb").notna() | piv("rb").notna())
 D, G, B = piv("diff"), piv("games"), piv("bona")
 out = {
   "hall": "n24",
@@ -98,6 +100,7 @@ for u in units_now:
       "why": [[n, r] for n, r in why[str(u)]],
       "diff": [None if pd.isna(x) else int(x) for x in D[u]],
       "g": [None if pd.isna(x) else int(x) for x in G[u]],
+      "bo": [None if pd.isna(x) else int(x) for x in BO[u]],
     }
 # 過去日の推奨(ウォークフォワード: その日より前のデータだけで学習・順位付け。14日ごとに学習し直す)
 past = []; model = None; last = None

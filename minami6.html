@@ -414,7 +414,7 @@ nav.tabs .ind { width: 56px; }
       <small>ハッピー南6条 · <span id="range">読み込み中…</span></small>
     </div>
     <a class="hubbtn" href="./" aria-label="店を選ぶ（一覧）"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></a>
-    <label class="halls"><select id="hallSel" aria-label="店舗を選ぶ"><option value="asabu.html" data-id="asabu">麻生ハッピー</option><option value="eagle.html" data-id="eagle">イーグル麻生</option><option value="n24.html" data-id="n24">ハッピー二十四軒</option><option value="nishi.html" data-id="nishi">ハッピー西町</option><option value="minami6.html" data-id="minami6" selected>ハッピー南6条</option><option value="himawari.html" data-id="himawari">豊平ひまわり</option></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>
+    <label class="halls"><select id="hallSel" aria-label="店舗を選ぶ"><option value="asabu.html" data-id="asabu">麻生ハッピー</option><option value="eagle.html" data-id="eagle">イーグル麻生</option><option value="n24.html" data-id="n24">ハッピー二十四軒</option><option value="nishi.html" data-id="nishi">ハッピー西町</option><option value="minami6.html" data-id="minami6" selected>ハッピー南6条</option><option value="himawari.html" data-id="himawari">豊平ひまわり</option><option value="teine.html" data-id="teine">ハッピー手稲前田</option></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>
   </div>
 
   <div class="offline" id="offline" role="status" hidden></div>
@@ -539,7 +539,7 @@ nav.tabs .ind { width: 56px; }
 </div></nav>
 
 <script>
-const HALL = {"id": "minami6", "data": "minami6.json", "whereL": "1017〜1035の列", "whereR": "876〜1003の列", "headL": "1017〜1035", "headR": "876〜1003", "top": "", "counter": "", "aisle": "通路", "emptyL": "", "from": "下から", "pages": {"asabu": "asabu.html", "eagle": "eagle.html", "n24": "n24.html", "nishi": "nishi.html", "minami6": "minami6.html", "himawari": "himawari.html"}};
+const HALL = {"id": "minami6", "data": "minami6.json", "whereL": "1017〜1035の列", "whereR": "876〜1003の列", "headL": "1017〜1035", "headR": "876〜1003", "top": "", "counter": "", "aisle": "通路", "emptyL": "", "from": "下から", "pages": {"asabu": "asabu.html", "eagle": "eagle.html", "n24": "n24.html", "nishi": "nishi.html", "minami6": "minami6.html", "himawari": "himawari.html", "teine": "teine.html"}};
 const NS = "http://www.w3.org/2000/svg";
 const $ = id => document.getElementById(id);
 const WD = "日月火水木金土";
@@ -694,7 +694,7 @@ function reasons(u) {
     if (x.d5 != null) r.push(`5日合計 ${fmt(x.d5)}`);
     if (x.minus >= 2) r.push(`${x.minus}日連続マイナス`);
     if (x.g5 != null) r.push(`5日平均 ${x.g5.toLocaleString()}G`);
-  } else if (HALL.id === "himawari") {
+  } else if (HALL.id === "himawari" || HALL.id === "teine") {
     if (x.big5 && !x.excluded) r.push(`⚠ 5日内に+3000超（最大${fmt(x.max5)}）`);
     if (x.d3 != null) r.push(`3日合計 ${fmt(x.d3)}`);
     if (x.minus >= 2) r.push(`${x.minus}日連続マイナス`);

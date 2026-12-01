@@ -63,7 +63,7 @@ out = {
   "asof": str(asof.date()),
   "days": [str(pd.Timestamp(d).date()) for d in days],
   "dayAvg": [round(v) for v in D.mean(axis=1)],
-  # 島図(仮): 左の列=下から1203→1220、右の列=上から1175→1202(下の端で1202と1203が向かい合う折り返し)
+  # 島図(仮): 左の列=下から1206→1220、右の列=上から1175→1205(下の端で1205と1206が向かい合う折り返し)
   "columns": [[str(u) for u in COLS[1] if str(u) in U], [str(u) for u in COLS[0][::-1] if str(u) in U]],
   "excludeThreshold": EXCLUDE_PREV,
   "candidates": len(r3),

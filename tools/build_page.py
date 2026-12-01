@@ -22,7 +22,7 @@ HALLS = [
   dict(id="himawari", out="himawari.html", data="himawari.json", name="豊平ひまわり", short="豊平ひまわり",
        whereL="531〜540の列", whereR="501〜510の列", headL="531〜540", headR="501〜510", top="", counter="", aisle="通路", emptyL="", **{"from": "下から"}, about="about2_himawari.html"),
   dict(id="teine", out="teine.html", data="teine.json", name="ハッピー手稲前田", short="ハッピー手稲前田",
-       whereL="1203〜1220の列", whereR="1175〜1202の列", headL="1203〜1220", headR="1175〜1202", top="", counter="", aisle="通路", emptyL="", **{"from": "下から"}, about="about2_teine.html"),
+       whereL="1206〜1220の列", whereR="1175〜1205の列", headL="1206〜1220", headR="1175〜1205", top="", counter="", aisle="通路", emptyL="", **{"from": "下から"}, about="about2_teine.html"),
 ]
 for h in HALLS: h.setdefault("short", h["name"])
 HALLS[0]["short"] = "麻生ハッピー"; HALLS[1]["short"] = "イーグル麻生"
